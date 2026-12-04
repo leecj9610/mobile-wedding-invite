@@ -1,6 +1,4 @@
-import { demoInfo, demoOrigin } from '../config/demo-info';
-import { privateInfoFromEnv } from '../lib/private-info';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 
 interface ParentInfo {
     name: string;
@@ -38,64 +36,49 @@ interface PrivateInfo {
     };
 }
 
-let cachedData: PrivateInfo | null = null;
-let fetchPromise: Promise<PrivateInfo> | null = null;
+const MY_WEDDING_INFO: PrivateInfo = {
+    groom: {
+        name: '이창준',
+        firstName: '창준',
+        phone: '010-6384-7433',
+        parents: {
+            father: { name: '이부영', phone: '010-2374-4988' },
+            mother: { name: '권현주', phone: '010-2432-7433' },
+            relation: '장남'
+        }
+    },
+    bride: {
+        name: '오로지',
+        firstName: '로지',
+        phone: '010-5096-0585',
+        parents: {
+            father: { name: '오정훈', phone: '010-3697-0585' },
+            mother: { name: '홍애자', phone: '010-4048-0585' },
+            relation: '장녀'
+        }
+    },
+    accounts: {
+        groom: [
+            { bank: '은행명', name: '이부영', num: '' },
+            { bank: '은행명', name: '권현주', num: '' },
+            { bank: '국민은행', name: '이창준', num: '603102-01-171647' }
+        ].filter(acc => acc.num !== ''),
+        bride: [
+            { bank: '은행명', name: '오정훈', num: '' },
+            { bank: '은행명', name: '홍애자', num: '' },
+            { bank: '하나은행', name: '오로지', num: '' }
+        ].filter(acc => acc.num !== '')
+    },
+    images: {
+        hero: '',
+        gallery: [],
+        closing: ''
+    }
+};
 
 export function usePrivateInfo() {
-    const [data, setData] = useState<PrivateInfo | null>(cachedData);
-    const [loading, setLoading] = useState(!cachedData);
-    const [error, setError] = useState<Error | null>(null);
-
-    useEffect(() => {
-        if (cachedData) {
-            setData(cachedData);
-            setLoading(false);
-            return;
-        }
-
-        if (fetchPromise) {
-            fetchPromise
-                .then((result) => {
-                    setData(result);
-                    setLoading(false);
-                })
-                .catch((err) => {
-                    setError(err);
-                    setLoading(false);
-                });
-            return;
-        }
-
-        const fetchData = async (): Promise<PrivateInfo> => {
-            if (window.location.origin === demoOrigin) return demoInfo;
-            try {
-                const res = await fetch('/.netlify/functions/private-info');
-                if (!res.ok) throw new Error('Failed to fetch private info');
-                return await res.json();
-            } catch (err) {
-                console.warn('서버리스 함수 호출 실패(로컬 환경 등), 기본 환경변수 폴백:', err);
-                return privateInfoFromEnv(import.meta.env as Record<string, string | undefined>);
-            }
-        };
-
-        fetchPromise = fetchData();
-
-        fetchPromise
-            .then((result) => {
-                cachedData = result;
-                setData(result);
-                setLoading(false);
-            })
-            .catch((err) => {
-                setError(err);
-                setLoading(false);
-            })
-            .finally(() => {
-                fetchPromise = null;
-            });
-    }, []);
-
-    return { data, loading, error };
+    const [data] = useState<PrivateInfo | null>(MY_WEDDING_INFO);
+    return { data, loading: false, error: null };
 }
 
 export type { PrivateInfo, PersonInfo, AccountInfo };

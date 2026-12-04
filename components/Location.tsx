@@ -23,14 +23,8 @@ const Location: React.FC = () => {
   useEffect(() => {
     if (window.naver && window.naver.maps) return;
 
-    const clientId = import.meta.env.VITE_NAVER_MAP_CLIENT_ID?.trim();
-    if (!clientId) {
-      setError('네이버 지도 API 키가 설정되지 않았습니다.');
-      return;
-    }
-
     const script = document.createElement('script');
-    script.src = `https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=${clientId}`;
+    script.src = `https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=pi8dc9k2gr`;
     script.async = true;
     document.head.appendChild(script);
   }, []);

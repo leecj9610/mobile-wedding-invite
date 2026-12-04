@@ -1,23 +1,15 @@
-// lib/firebase.ts
-
-// Import the functions you need from the SDKs you need
 import { initializeApp } from "firebase/app";
-import { getFirestore } from "firebase/firestore"; // Firestore 데이터베이스를 사용하기 위해 import 합니다.
+import { getFirestore } from "firebase/firestore";
 
-// Your web app's Firebase configuration (환경 변수 사용)
 const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
-  appId: import.meta.env.VITE_FIREBASE_APP_ID,
-  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID
+  apiKey: "AIzaSyA-LGbLA6lPp9wKuNUBXuLrc2_KgOV_cMI",
+  authDomain: "wedding-invite-5f11f.firebaseapp.com",
+  projectId: "wedding-invite-5f11f",
+  storageBucket: "wedding-invite-5f11f.firebasestorage.app",
+  messagingSenderId: "997302216045",
+  appId: "1:997302216045:web:4d3429e001be76de856664",
+  measurementId: "G-H8ELLR1Q85"
 };
 
-// Initialize Firebase
 const app = initializeApp(firebaseConfig);
-
-// Initialize Cloud Firestore and get a reference to the service
-// 다른 컴포넌트에서 Firestore를 사용할 수 있도록 export 합니다.
 export const db = getFirestore(app);

@@ -171,7 +171,19 @@
             user-select: none !important;
             -webkit-user-drag: none !important;
         }
+		a[href*="netlify.com"],
+		div[style*="z-index: 2147483647"],
+		div[style*="z-index:2147483647"],
+		iframe[title*="Netlify"] {
+			display: none !important;
+			visibility: hidden !important;
+			opacity: 0 !important;
+			pointer-events: none !important;
+			width: 0 !important;
+			height: 0 !important;
+		}
     </style>
+
     <script type="importmap">
 {
   "imports": {
@@ -196,6 +208,29 @@
     <!-- Naver Map SDK는 Location 컴포넌트에서 동적으로 로드합니다 -->
 
     <script type="module" src="/index.tsx"></script>
+
+	<script>
+	  (function() {
+		const removeNetlifyBadge = () => {
+		  document.querySelectorAll('a[href*="netlify.com"], div, iframe').forEach((el) => {
+			const text = el.textContent || '';
+			const href = el.getAttribute('href') || '';
+			const zIndex = window.getComputedStyle(el).zIndex;
+			if (
+			  href.includes('netlify.com') ||
+			  text.includes('Powered by Netlify') ||
+			  zIndex === '2147483647'
+			) {
+			  el.remove();
+			}
+		  });
+		};
+		removeNetlifyBadge();
+		const observer = new MutationObserver(removeNetlifyBadge);
+		observer.observe(document.documentElement, { childList: true, subtree: true });
+	  })();
+	</script>
+
 </body>
 
 </html>
