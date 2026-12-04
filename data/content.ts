@@ -1,27 +1,14 @@
-/**
- * [MIG] 청첩장 콘텐츠 데이터
- * 
- * 민감정보는 제거되었으며, API를 통해 로드됩니다.
- * 공개 가능한 정보는 config 파일에서 관리됩니다.
- * 
- * @author gayul.kim
- * @since 2026-01-31
- */
-
 import { demoInfo, demoOrigin } from '../config/demo-info';
 import { siteConfig, uiText } from '../config';
 
-/**
- * 기본값 (API 로드 전 표시용)
- * 실제 값은 usePrivateInfo 훅을 통해 API에서 로드됩니다.
- */
 const defaultPersonInfo = {
     groom: {
         name: "신랑",
         firstName: "신랑",
         phone: "010-****-****",
         parents: {
-            mother: { name: "어머니", phone: "010-****-****" },
+            father: { name: "", phone: "" },
+            mother: { name: "", phone: "" },
             relation: "아들"
         }
     },
@@ -30,7 +17,8 @@ const defaultPersonInfo = {
         firstName: "신부",
         phone: "010-****-****",
         parents: {
-            father: { name: "아버지", phone: "010-****-****" },
+            father: { name: "", phone: "" },
+            mother: { name: "", phone: "" },
             relation: "딸"
         }
     }
@@ -38,7 +26,6 @@ const defaultPersonInfo = {
 
 const defaultAccounts = {
     groom: [
-        { bank: '은행', name: '이름', num: '****************' },
         { bank: '은행', name: '이름', num: '****************' }
     ],
     bride: [
@@ -46,13 +33,27 @@ const defaultAccounts = {
     ]
 };
 
-/**
- * weddingData 생성 함수
- * privateInfo가 제공되면 실제 값 사용, 없으면 기본값 사용
- */
 export const createWeddingData = (privateInfo?: {
-    groom: typeof defaultPersonInfo.groom;
-    bride: typeof defaultPersonInfo.bride;
+    groom: {
+        name: string;
+        firstName: string;
+        phone: string;
+        parents: {
+            father?: { name: string; phone: string };
+            mother?: { name: string; phone: string };
+            relation: string;
+        };
+    };
+    bride: {
+        name: string;
+        firstName: string;
+        phone: string;
+        parents: {
+            father?: { name: string; phone: string };
+            mother?: { name: string; phone: string };
+            relation: string;
+        };
+    };
     accounts: typeof defaultAccounts;
 }) => {
     const personInfo = privateInfo || defaultPersonInfo;
@@ -112,9 +113,8 @@ export const createWeddingData = (privateInfo?: {
         },
         share: {
             kakao: {
-                title: `${personInfo.groom.name} ❤️ ${personInfo.bride.name} 결혼식에 초대합니다`,
-                description: `${siteConfig.date.full}
-${siteConfig.location.name} ${siteConfig.location.hall}`,
+                title: `${personInfo.groom.name} ♥ ${personInfo.bride.name} 결혼식에 초대합니다`,
+                description: `${siteConfig.date.full}\n${siteConfig.location.name} ${siteConfig.location.hall}`,
                 button: uiText.share.kakao.button,
                 alert: uiText.share.kakao.alert
             }
@@ -123,9 +123,5 @@ ${siteConfig.location.name} ${siteConfig.location.hall}`,
     };
 };
 
-/**
- * 기본 weddingData (하위 호환성 유지)
- * 새로운 컴포넌트는 usePrivateInfo + createWeddingData 조합 사용 권장
- */
 const isDemo = typeof window !== 'undefined' && window.location.origin === demoOrigin;
 export const weddingData = createWeddingData(isDemo ? demoInfo : undefined);

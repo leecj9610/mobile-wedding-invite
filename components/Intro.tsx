@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useModalBackHandler } from '@/hooks/useModalBackHandler';
-import { loadImage } from '@/lib/image-loader';
 import { useWeddingData } from '@/hooks/useWeddingData';
 
 const Intro: React.FC = () => {
@@ -9,10 +8,8 @@ const Intro: React.FC = () => {
     const [isContactOpen, setIsContactOpen] = useState(false);
     const [showScrollIndicator, setShowScrollIndicator] = useState(true);
 
-    // ESC 키 및 뒤로가기 버튼으로 팝업 닫기
     useModalBackHandler(isContactOpen, () => setIsContactOpen(false));
 
-    // 팝업 열릴 때 스크롤 차단
     useEffect(() => {
         if (isContactOpen) {
             const preventScroll = (e: Event) => {
@@ -30,11 +27,10 @@ const Intro: React.FC = () => {
         }
     }, [isContactOpen]);
 
-    // 3초 후 스크롤 인디케이터 숨기기 (2번 애니메이션 후)
     useEffect(() => {
         const timer = setTimeout(() => {
             setShowScrollIndicator(false);
-        }, 3000); // 1.5초 x 2번 = 3초
+        }, 3000);
 
         return () => clearTimeout(timer);
     }, []);
@@ -62,14 +58,15 @@ const Intro: React.FC = () => {
         }
     };
 
-    // 연락처 정보
     const { groom, bride } = weddingData.common;
 
-    return (
-        <div
-            className="relative h-full w-full flex flex-col items-center px-8 pb-12 text-center"
-        >
+    const formatParents = (father?: { name: string }, mother?: { name: string }) => {
+        const names = [father?.name, mother?.name].filter(Boolean);
+        return names.join(' · ');
+    };
 
+    return (
+        <div className="relative h-full w-full flex flex-col items-center px-8 pb-12 text-center">
             <div className="relative z-10">
                 <motion.div
                     variants={containerVariants}
@@ -88,15 +85,15 @@ const Intro: React.FC = () => {
                         {weddingData.intro.mainText}
                     </motion.div>
 
-                    {/* 부모님 이름 */}
+                    {/* 양가 부모님 성함 */}
                     <motion.div variants={itemVariants} className="space-y-4 pt-4 font-gowoon">
                         <p className="text-base text-gray-700">
-                            <span className="font-normal">{groom.parents.mother.name}</span>
+                            <span className="font-normal">{formatParents(groom.parents.father, groom.parents.mother)}</span>
                             <span className="text-xs text-gray-400 mx-2">의 {groom.parents.relation}</span>
                             <span className="font-bold text-lg">{groom.name}</span>
                         </p>
                         <p className="text-base text-gray-700">
-                            <span className="font-normal">{bride.parents.father.name}</span>
+                            <span className="font-normal">{formatParents(bride.parents.father, bride.parents.mother)}</span>
                             <span className="text-xs text-gray-400 mx-2">의 {bride.parents.relation}</span>
                             <span className="font-bold text-lg">{bride.name}</span>
                         </p>
@@ -112,7 +109,6 @@ const Intro: React.FC = () => {
                         <span>{weddingData.intro.contactButton}</span>
                     </motion.button>
 
-                    {/* 스크롤 가이드 인디케이터 - 화면 중앙에 표시 후 사라짐 */}
                     <AnimatePresence>
                         {showScrollIndicator && (
                             <motion.div
@@ -126,14 +122,8 @@ const Intro: React.FC = () => {
                                     <div className="relative w-10 h-16 rounded-full border-2 border-gray-500/60 flex justify-center bg-white/10 backdrop-blur-sm">
                                         <motion.div
                                             className="absolute top-3 w-2.5 h-2.5 bg-gray-600 rounded-full"
-                                            animate={{
-                                                y: [0, 28, 0],
-                                            }}
-                                            transition={{
-                                                duration: 1.5,
-                                                repeat: 1, // 2번만 반복 (처음 1번 + repeat 1번)
-                                                ease: 'easeInOut',
-                                            }}
+                                            animate={{ y: [0, 28, 0] }}
+                                            transition={{ duration: 1.5, repeat: 1, ease: 'easeInOut' }}
                                         />
                                     </div>
                                     <motion.div
@@ -159,9 +149,7 @@ const Intro: React.FC = () => {
                         exit={{ opacity: 0 }}
                         onClick={() => setIsContactOpen(false)}
                         className="fixed inset-0 z-[100] flex items-center justify-center p-6"
-                        style={{
-                            background: 'rgba(0, 0, 0, 0.85)',
-                        }}
+                        style={{ background: 'rgba(0, 0, 0, 0.85)' }}
                     >
                         <motion.div
                             initial={{ scale: 0.9, opacity: 0 }}
@@ -170,7 +158,6 @@ const Intro: React.FC = () => {
                             onClick={(e) => e.stopPropagation()}
                             className="bg-[#3a3a3a] rounded-2xl p-8 w-full max-w-md relative"
                         >
-                            {/* 닫기 버튼 */}
                             <button
                                 onClick={() => setIsContactOpen(false)}
                                 className="absolute top-6 right-6 text-white/60 hover:text-white text-2xl"
@@ -178,7 +165,6 @@ const Intro: React.FC = () => {
                                 <i className="fa-solid fa-xmark"></i>
                             </button>
 
-                            {/* 헤더 */}
                             <div className="text-center mb-8">
                                 <p className="text-[10px] text-gray-400 tracking-[0.3em] uppercase mb-2">{weddingData.intro.modal.label}</p>
                                 <h3 className="text-xl text-white font-myeongjo">{weddingData.intro.modal.title}</h3>
@@ -186,7 +172,9 @@ const Intro: React.FC = () => {
 
                             {/* 신랑측 */}
                             <div className="mb-8">
-                                <h4 className="text-xs text-gray-400 tracking-[0.2em] uppercase mb-4">{weddingData.intro.modal.groomSide} <span className="text-[10px]">{weddingData.intro.modal.groomLabel}</span></h4>
+                                <h4 className="text-xs text-gray-400 tracking-[0.2em] uppercase mb-4">
+                                    {weddingData.intro.modal.groomSide} <span className="text-[10px]">{weddingData.intro.modal.groomLabel}</span>
+                                </h4>
                                 <div className="space-y-3">
                                     <div className="flex items-center justify-between py-2 border-b border-gray-600">
                                         <div className="flex items-center gap-3">
@@ -194,34 +182,42 @@ const Intro: React.FC = () => {
                                             <span className="text-white">{groom.name}</span>
                                         </div>
                                         <div className="flex gap-3">
-                                            <a href={`tel:${groom.phone}`} className="text-white/80 hover:text-white">
-                                                <i className="fa-solid fa-phone"></i>
-                                            </a>
-                                            <a href={`sms:${groom.phone}`} className="text-white/80 hover:text-white">
-                                                <i className="fa-solid fa-envelope"></i>
-                                            </a>
+                                            <a href={`tel:${groom.phone}`} className="text-white/80 hover:text-white"><i className="fa-solid fa-phone"></i></a>
+                                            <a href={`sms:${groom.phone}`} className="text-white/80 hover:text-white"><i className="fa-solid fa-envelope"></i></a>
                                         </div>
                                     </div>
-                                    <div className="flex items-center justify-between py-2 border-b border-gray-600">
-                                        <div className="flex items-center gap-3">
-                                            <span className="text-sm text-gray-400 w-20">신랑 어머니</span>
-                                            <span className="text-white">{groom.parents.mother.name}</span>
+                                    {groom.parents.father?.name && (
+                                        <div className="flex items-center justify-between py-2 border-b border-gray-600">
+                                            <div className="flex items-center gap-3">
+                                                <span className="text-sm text-gray-400 w-20">신랑 아버지</span>
+                                                <span className="text-white">{groom.parents.father.name}</span>
+                                            </div>
+                                            <div className="flex gap-3">
+                                                <a href={`tel:${groom.parents.father.phone}`} className="text-white/80 hover:text-white"><i className="fa-solid fa-phone"></i></a>
+                                                <a href={`sms:${groom.parents.father.phone}`} className="text-white/80 hover:text-white"><i className="fa-solid fa-envelope"></i></a>
+                                            </div>
                                         </div>
-                                        <div className="flex gap-3">
-                                            <a href={`tel:${groom.parents.mother.phone}`} className="text-white/80 hover:text-white">
-                                                <i className="fa-solid fa-phone"></i>
-                                            </a>
-                                            <a href={`sms:${groom.parents.mother.phone}`} className="text-white/80 hover:text-white">
-                                                <i className="fa-solid fa-envelope"></i>
-                                            </a>
+                                    )}
+                                    {groom.parents.mother?.name && (
+                                        <div className="flex items-center justify-between py-2 border-b border-gray-600">
+                                            <div className="flex items-center gap-3">
+                                                <span className="text-sm text-gray-400 w-20">신랑 어머니</span>
+                                                <span className="text-white">{groom.parents.mother.name}</span>
+                                            </div>
+                                            <div className="flex gap-3">
+                                                <a href={`tel:${groom.parents.mother.phone}`} className="text-white/80 hover:text-white"><i className="fa-solid fa-phone"></i></a>
+                                                <a href={`sms:${groom.parents.mother.phone}`} className="text-white/80 hover:text-white"><i className="fa-solid fa-envelope"></i></a>
+                                            </div>
                                         </div>
-                                    </div>
+                                    )}
                                 </div>
                             </div>
 
                             {/* 신부측 */}
                             <div>
-                                <h4 className="text-xs text-gray-400 tracking-[0.2em] uppercase mb-4">{weddingData.intro.modal.brideSide} <span className="text-[10px]">{weddingData.intro.modal.brideLabel}</span></h4>
+                                <h4 className="text-xs text-gray-400 tracking-[0.2em] uppercase mb-4">
+                                    {weddingData.intro.modal.brideSide} <span className="text-[10px]">{weddingData.intro.modal.brideLabel}</span>
+                                </h4>
                                 <div className="space-y-3">
                                     <div className="flex items-center justify-between py-2 border-b border-gray-600">
                                         <div className="flex items-center gap-3">
@@ -229,28 +225,34 @@ const Intro: React.FC = () => {
                                             <span className="text-white">{bride.name}</span>
                                         </div>
                                         <div className="flex gap-3">
-                                            <a href={`tel:${bride.phone}`} className="text-white/80 hover:text-white">
-                                                <i className="fa-solid fa-phone"></i>
-                                            </a>
-                                            <a href={`sms:${bride.phone}`} className="text-white/80 hover:text-white">
-                                                <i className="fa-solid fa-envelope"></i>
-                                            </a>
+                                            <a href={`tel:${bride.phone}`} className="text-white/80 hover:text-white"><i className="fa-solid fa-phone"></i></a>
+                                            <a href={`sms:${bride.phone}`} className="text-white/80 hover:text-white"><i className="fa-solid fa-envelope"></i></a>
                                         </div>
                                     </div>
-                                    <div className="flex items-center justify-between py-2 border-b border-gray-600">
-                                        <div className="flex items-center gap-3">
-                                            <span className="text-sm text-gray-400 w-20">신부 아버지</span>
-                                            <span className="text-white">{bride.parents.father.name}</span>
+                                    {bride.parents.father?.name && (
+                                        <div className="flex items-center justify-between py-2 border-b border-gray-600">
+                                            <div className="flex items-center gap-3">
+                                                <span className="text-sm text-gray-400 w-20">신부 아버지</span>
+                                                <span className="text-white">{bride.parents.father.name}</span>
+                                            </div>
+                                            <div className="flex gap-3">
+                                                <a href={`tel:${bride.parents.father.phone}`} className="text-white/80 hover:text-white"><i className="fa-solid fa-phone"></i></a>
+                                                <a href={`sms:${bride.parents.father.phone}`} className="text-white/80 hover:text-white"><i className="fa-solid fa-envelope"></i></a>
+                                            </div>
                                         </div>
-                                        <div className="flex gap-3">
-                                            <a href={`tel:${bride.parents.father.phone}`} className="text-white/80 hover:text-white">
-                                                <i className="fa-solid fa-phone"></i>
-                                            </a>
-                                            <a href={`sms:${bride.parents.father.phone}`} className="text-white/80 hover:text-white">
-                                                <i className="fa-solid fa-envelope"></i>
-                                            </a>
+                                    )}
+                                    {bride.parents.mother?.name && (
+                                        <div className="flex items-center justify-between py-2 border-b border-gray-600">
+                                            <div className="flex items-center gap-3">
+                                                <span className="text-sm text-gray-400 w-20">신부 어머니</span>
+                                                <span className="text-white">{bride.parents.mother.name}</span>
+                                            </div>
+                                            <div className="flex gap-3">
+                                                <a href={`tel:${bride.parents.mother.phone}`} className="text-white/80 hover:text-white"><i className="fa-solid fa-phone"></i></a>
+                                                <a href={`sms:${bride.parents.mother.phone}`} className="text-white/80 hover:text-white"><i className="fa-solid fa-envelope"></i></a>
+                                            </div>
                                         </div>
-                                    </div>
+                                    )}
                                 </div>
                             </div>
                         </motion.div>
