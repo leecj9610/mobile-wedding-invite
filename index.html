@@ -10,8 +10,8 @@
     <!-- Social Meta Tags (Open Graph / Kakao) -->
     <meta property="og:title" content="이창준 ♥ 오로지 결혼식에 초대합니다">
     <meta property="og:description" content="2027년 4월 4일 일요일 낮 12시 10분 더뉴컨벤션웨딩 5층 제니스홀">
-    <meta property="og:image" content="https://mobile-wedding-invite-cwsd.netlify.app/images/hero.jpg">
-    <meta property="og:url" content="https://mobile-wedding-invite-cwsd.netlify.app">
+    <meta property="og:image" content="https://mobile-wedding-invite.leecj9610-c0f.workers.dev/images/hero.jpg">
+    <meta property="og:url" content="https://mobile-wedding-invite.leecj9610-c0f.workers.dev">
     <meta property="og:type" content="website">
     <!-- 네이버 지도 API 인증을 위해 Referer 헤더 전달 -->
     <meta name="referrer" content="no-referrer-when-downgrade" />
@@ -171,17 +171,6 @@
             user-select: none !important;
             -webkit-user-drag: none !important;
         }
-		a[href*="netlify.com"],
-		div[style*="z-index: 2147483647"],
-		div[style*="z-index:2147483647"],
-		iframe[title*="Netlify"] {
-			display: none !important;
-			visibility: hidden !important;
-			opacity: 0 !important;
-			pointer-events: none !important;
-			width: 0 !important;
-			height: 0 !important;
-		}
     </style>
 
     <script type="importmap">
@@ -208,29 +197,6 @@
     <!-- Naver Map SDK는 Location 컴포넌트에서 동적으로 로드합니다 -->
 
     <script type="module" src="/index.tsx"></script>
-
-	<script>
-	  (function() {
-		const removeNetlifyBadge = () => {
-		  document.querySelectorAll('a[href*="netlify.com"], div, iframe').forEach((el) => {
-			const text = el.textContent || '';
-			const href = el.getAttribute('href') || '';
-			const zIndex = window.getComputedStyle(el).zIndex;
-			if (
-			  href.includes('netlify.com') ||
-			  text.includes('Powered by Netlify') ||
-			  zIndex === '2147483647'
-			) {
-			  el.remove();
-			}
-		  });
-		};
-		removeNetlifyBadge();
-		const observer = new MutationObserver(removeNetlifyBadge);
-		observer.observe(document.documentElement, { childList: true, subtree: true });
-	  })();
-	</script>
-
 </body>
 
 </html>
