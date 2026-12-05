@@ -64,9 +64,9 @@ const MY_WEDDING_INFO: PrivateInfo = {
             { bank: '국민은행', name: '이창준', num: '603102-01-171647' }
         ].filter(acc => acc.num !== ''),
         bride: [
-            { bank: '국민은행', name: '오정훈', num: '92700100005611' },
-            { bank: '농협은행', name: '홍애자', num: '3021419925221' },
-            { bank: '하나은행', name: '오로지', num: '' }
+			{ bank: '국민은행', name: '오정훈', num: '927001-00-005611' },
+            { bank: '농협은행', name: '홍애자', num: '302-1419-9252-21' },
+            { bank: '하나은행', name: '오로지', num: '372-910342-01107' }
         ].filter(acc => acc.num !== '')
     },
     images: {
