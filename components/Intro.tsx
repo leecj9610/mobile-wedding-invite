@@ -85,18 +85,31 @@ const Intro: React.FC = () => {
                         {weddingData.intro.mainText}
                     </motion.div>
 
-                    {/* 양가 부모님 성함 */}
-                    <motion.div variants={itemVariants} className="space-y-4 pt-4 font-gowoon">
-                        <p className="text-base text-gray-700">
-                            <span className="font-normal">{formatParents(groom.parents.father, groom.parents.mother)}</span>
-                            <span className="text-xs text-gray-400 mx-2">의 {groom.parents.relation}</span>
-                            <span className="font-bold text-lg">{groom.name}</span>
-                        </p>
-                        <p className="text-base text-gray-700">
-                            <span className="font-normal">{formatParents(bride.parents.father, bride.parents.mother)}</span>
-                            <span className="text-xs text-gray-400 mx-2">의 {bride.parents.relation}</span>
-                            <span className="font-bold text-lg">{bride.name}</span>
-                        </p>
+					{/* 양가 부모님 성함 */}
+                    <motion.div variants={itemVariants} className="pt-4 font-gowoon flex justify-center">
+                        <div className="inline-grid grid-cols-[auto_auto_auto] items-baseline gap-x-2 gap-y-4">
+                            {/* 신랑측 */}
+                            <span className="text-base font-normal text-gray-700 text-right">
+                                {formatParents(groom.parents.father, groom.parents.mother)}
+                            </span>
+                            <span className="text-xs text-gray-400 text-center w-11">
+                                의 {groom.parents.relation}
+                            </span>
+                            <span className="font-bold text-lg text-gray-700 text-left">
+                                {groom.name}
+                            </span>
+
+                            {/* 신부측 */}
+                            <span className="text-base font-normal text-gray-700 text-right">
+                                {formatParents(bride.parents.father, bride.parents.mother)}
+                            </span>
+                            <span className="text-xs text-gray-400 text-center w-11">
+                                의 {bride.parents.relation}
+                            </span>
+                            <span className="font-bold text-lg text-gray-700 text-left">
+                                {bride.name}
+                            </span>
+                        </div>
                     </motion.div>
 
                     {/* 연락하기 버튼 */}

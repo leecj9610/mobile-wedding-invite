@@ -1,29 +1,26 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useModalBackHandler } from '@/hooks/useModalBackHandler';
-// Firebase 관련 import 제거 및 로컬 데모 환경 구성
+import { db } from '@/lib/firebase';
+import {
+  collection,
+  addDoc,
+  updateDoc,
+  doc,
+  query,
+  orderBy,
+  onSnapshot,
+  serverTimestamp,
+  Timestamp
+} from 'firebase/firestore';
 import { weddingData } from '@/data/content';
-
-// Firestore의 Timestamp 대신 사용할 Mock 객체
-class MockTimestamp {
-  date: Date;
-  constructor(date: Date = new Date()) {
-    this.date = date;
-  }
-  toDate() {
-    return this.date;
-  }
-  static now() {
-    return new MockTimestamp();
-  }
-}
 
 interface GuestbookEntry {
   id: string;
   name: string;
   password: string;
   message: string;
-  createdAt: MockTimestamp;
+  createdAt?: Timestamp | null;
 }
 
 interface GuestbookProps {
@@ -36,29 +33,7 @@ const Guestbook: React.FC<GuestbookProps> = ({ onModalStateChange }) => {
   const [name, setName] = useState('');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
-  const [entries, setEntries] = useState<GuestbookEntry[]>([
-    {
-      id: 'demo1',
-      name: '홍길동',
-      password: '1234',
-      message: '결혼을 진심으로 축하드립니다. 행복하게 잘 사세요!! 😊',
-      createdAt: new MockTimestamp(new Date(Date.now() - 1000 * 60 * 60 * 24))
-    },
-    {
-      id: 'demo2',
-      name: '이개발',
-      password: '1234',
-      message: '오랜 기간 만나온 두 사람의 앞날에 축복만 가득하길 바랍니다!',
-      createdAt: new MockTimestamp(new Date(Date.now() - 1000 * 60 * 60 * 2))
-    },
-    {
-      id: 'demo3',
-      name: '김친구',
-      password: '1234',
-      message: '정말 예쁜 부부네요! 앞으로도 지금처럼 예쁜 사랑하세요 💖',
-      createdAt: new MockTimestamp(new Date(Date.now() - 1000 * 60 * 30))
-    }
-  ]);
+  const [entries, setEntries] = useState<GuestbookEntry[]>([]);
   const [loading, setLoading] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -67,17 +42,12 @@ const Guestbook: React.FC<GuestbookProps> = ({ onModalStateChange }) => {
   const [startY, setStartY] = useState(0);
   const [startScrollTop, setStartScrollTop] = useState(0);
 
-
-
   const handleMouseDown = (e: React.MouseEvent) => {
     if (!containerRef.current) return;
-
-    // Ignore interactive elements
     const target = e.target as HTMLElement;
     if (target.closest('button, a, input, textarea, [role="button"], .interactive')) {
       return;
     }
-
     setIsDragging(true);
     setStartY(e.pageY);
     setStartScrollTop(containerRef.current.scrollTop);
@@ -87,7 +57,7 @@ const Guestbook: React.FC<GuestbookProps> = ({ onModalStateChange }) => {
     if (!isDragging || !containerRef.current) return;
     e.preventDefault();
     const y = e.pageY;
-    const walk = (y - startY) * 1.5; // Drag speed multiplier
+    const walk = (y - startY) * 1.5;
     containerRef.current.scrollTop = startScrollTop - walk;
   };
 
@@ -95,7 +65,6 @@ const Guestbook: React.FC<GuestbookProps> = ({ onModalStateChange }) => {
     setIsDragging(false);
   };
 
-  // 스크롤 컨테이너 ref
   const containerRef = useRef<HTMLDivElement>(null);
 
   // 수정 관련 state
@@ -108,12 +77,9 @@ const Guestbook: React.FC<GuestbookProps> = ({ onModalStateChange }) => {
   const [alertMessage, setAlertMessage] = useState('');
   const [showAlert, setShowAlert] = useState(false);
 
-  // [MIG] 통합 뒤로가기 핸들러
-  // 어떤 팝업이든 열려있으면 true
   const isAnyPopupOpen = showWritePopup || showEditPopup || showPasswordPopup || showAlert;
 
   useModalBackHandler(isAnyPopupOpen, () => {
-    // 열려있는 순서대로 닫기 (우선순위가 있다면 조정)
     if (showAlert) {
       setShowAlert(false);
       return;
@@ -134,15 +100,36 @@ const Guestbook: React.FC<GuestbookProps> = ({ onModalStateChange }) => {
     }
   });
 
-  // 커스텀 alert 함수
-  const showCustomAlert = (message: string) => {
-    setAlertMessage(message);
+  const showCustomAlert = (msg: string) => {
+    setAlertMessage(msg);
     setShowAlert(true);
   };
 
-  // 실시간 방명록 불러오기 (데모에서는 초기 더미 데이터로 대체)
+  // Firestore 실시간 방명록 불러오기
   useEffect(() => {
-    // 아무 작업 안함 (더미 데이터 사용)
+    const q = query(
+      collection(db, 'guestbook'),
+      orderBy('createdAt', 'desc')
+    );
+
+    const unsubscribe = onSnapshot(
+      q,
+      (snapshot) => {
+        const fetchedEntries: GuestbookEntry[] = [];
+        snapshot.forEach((docSnap) => {
+          fetchedEntries.push({
+            id: docSnap.id,
+            ...docSnap.data()
+          } as GuestbookEntry);
+        });
+        setEntries(fetchedEntries);
+      },
+      (error) => {
+        console.error('방명록 불러오기 오류:', error);
+      }
+    );
+
+    return () => unsubscribe();
   }, []);
 
   // 스크롤 이벤트 제어
@@ -167,7 +154,7 @@ const Guestbook: React.FC<GuestbookProps> = ({ onModalStateChange }) => {
     return () => container.removeEventListener('wheel', handleWheel);
   }, []);
 
-  // 방명록 작성
+  // 방명록 작성 (Firestore 저장)
   const handleSubmit = async () => {
     if (!name.trim()) {
       showCustomAlert(weddingData.guestbook.alert.name);
@@ -188,16 +175,12 @@ const Guestbook: React.FC<GuestbookProps> = ({ onModalStateChange }) => {
 
     setLoading(true);
     try {
-      // 로컬 상태로 로직 대체 (Mock)
-      const newEntry: GuestbookEntry = {
-        id: `demo_new_${Date.now()}`,
+      await addDoc(collection(db, 'guestbook'), {
         name: name.trim(),
         password: password,
         message: message.trim(),
-        createdAt: MockTimestamp.now()
-      };
-      
-      setEntries([newEntry, ...entries]);
+        createdAt: serverTimestamp()
+      });
 
       setName('');
       setPassword('');
@@ -205,6 +188,7 @@ const Guestbook: React.FC<GuestbookProps> = ({ onModalStateChange }) => {
       setShowWritePopup(false);
       showCustomAlert(weddingData.guestbook.success.create);
     } catch (error: any) {
+      console.error('방명록 저장 오류:', error);
       showCustomAlert(`${weddingData.guestbook.alert.fail}\n${error.message}`);
     } finally {
       setLoading(false);
@@ -237,7 +221,7 @@ const Guestbook: React.FC<GuestbookProps> = ({ onModalStateChange }) => {
     setShowEditPopup(true);
   };
 
-  // 수정 처리
+  // 수정 처리 (Firestore 업데이트)
   const handleEdit = async () => {
     if (!editingEntry) return;
     if (!editMessage.trim()) {
@@ -251,9 +235,9 @@ const Guestbook: React.FC<GuestbookProps> = ({ onModalStateChange }) => {
 
     setLoading(true);
     try {
-      setEntries(entries.map(e => 
-        e.id === editingEntry.id ? { ...e, message: editMessage.trim() } : e
-      ));
+      await updateDoc(doc(db, 'guestbook', editingEntry.id), {
+        message: editMessage.trim()
+      });
 
       setEditingEntry(null);
       setEditPassword('');
@@ -261,6 +245,7 @@ const Guestbook: React.FC<GuestbookProps> = ({ onModalStateChange }) => {
       setShowEditPopup(false);
       showCustomAlert(weddingData.guestbook.success.update);
     } catch (error: any) {
+      console.error('방명록 수정 오류:', error);
       showCustomAlert(`${weddingData.guestbook.alert.fail}\n${error.message}`);
     } finally {
       setLoading(false);
@@ -269,8 +254,8 @@ const Guestbook: React.FC<GuestbookProps> = ({ onModalStateChange }) => {
 
   // 팝업 오픈 시 배경 스크롤 잠금
   useEffect(() => {
-    const isAnyPopupOpen = showWritePopup || showEditPopup || showPasswordPopup || showAlert;
-    if (isAnyPopupOpen) {
+    const popupOpen = showWritePopup || showEditPopup || showPasswordPopup || showAlert;
+    if (popupOpen) {
       document.body.style.overflow = 'hidden';
       onModalStateChange(true);
     } else {
@@ -335,6 +320,7 @@ const Guestbook: React.FC<GuestbookProps> = ({ onModalStateChange }) => {
           <>
             {(isExpanded ? entries : entries.slice(0, 4)).map((entry, index) => {
               const isPeekItem = !isExpanded && index === 3;
+              const dateObj = entry.createdAt ? entry.createdAt.toDate() : null;
               return (
                 <motion.div
                   key={entry.id}
@@ -342,12 +328,12 @@ const Guestbook: React.FC<GuestbookProps> = ({ onModalStateChange }) => {
                   whileInView={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5 }}
                   viewport={{ once: true }}
-                  className={`relative bg-white rounded-2xl p-6 shadow-md border border-gray-50/50`}
+                  className="relative bg-white rounded-2xl p-6 shadow-md border border-gray-50/50"
                 >
                   {isPeekItem && (
                     <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-b from-transparent via-white/80 to-white z-10" />
                   )}
-                  {/* 수정 버튼 (아이콘) */}
+                  {/* 수정 버튼 */}
                   <button
                     onClick={() => handleEditClick(entry)}
                     className="absolute top-4 right-4 text-gray-300 hover:text-gray-500 transition-colors"
@@ -364,9 +350,9 @@ const Guestbook: React.FC<GuestbookProps> = ({ onModalStateChange }) => {
                   <div className="flex justify-between items-center text-[11px] font-nanumsquare">
                     <span className="text-gray-400">From {entry.name}</span>
                     <span className="text-gray-300">
-                      {entry.createdAt ? (
-                        entry.createdAt.toDate().toLocaleDateString('ko-KR') + ' ' +
-                        entry.createdAt.toDate().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false })
+                      {dateObj ? (
+                        dateObj.toLocaleDateString('ko-KR') + ' ' +
+                        dateObj.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false })
                       ) : ''}
                     </span>
                   </div>
@@ -383,7 +369,7 @@ const Guestbook: React.FC<GuestbookProps> = ({ onModalStateChange }) => {
               >
                 <div className="h-[1px] flex-1 bg-gradient-to-r from-transparent via-gray-900/20 to-transparent group-hover:via-gray-900/40 transition-all" />
                 <span className="text-xs font-nanumsquare text-gray-400 group-hover:text-gray-600 transition-colors">
-                  {weddingData.guestbook.loadMore}
+                  {weddingData.guestbook.loadMore} ({entries.length})
                 </span>
                 <div className="h-[1px] flex-1 bg-gradient-to-r from-transparent via-gray-900/20 to-transparent group-hover:via-gray-900/40 transition-all" />
               </motion.button>
@@ -397,7 +383,6 @@ const Guestbook: React.FC<GuestbookProps> = ({ onModalStateChange }) => {
                   animate={{ opacity: 1 }}
                   onClick={() => {
                     setIsExpanded(false);
-                    // 접었을 때 상단으로 스크롤 이동
                     containerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
                   className="w-full flex items-center gap-3 py-4 group"
