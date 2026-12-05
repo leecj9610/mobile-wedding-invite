@@ -285,7 +285,7 @@ const Location: React.FC = () => {
       >
         <div className="grid grid-cols-3 gap-2">
           {/* ... Buttons (Naver, Tmap, Kakao) ... */}
-          <a href={`https://map.naver.com/p/search/${encodeURIComponent(uiText.location.venueTitle)}?c=15.00,0,0,0,dh`} target="_blank" rel="noopener noreferrer" className="flex flex-row items-center justify-center gap-2 py-3 px-4 rounded-xl bg-white hover:bg-gray-50 transition-all shadow-sm border border-gray-200">
+		  <a href={`https://map.naver.com/p/search/${encodeURIComponent('서울 강서구 공항대로36길 57 더뉴컨벤션웨딩')}`} target="_blank" rel="noopener noreferrer" className="flex flex-row items-center justify-center gap-2 py-3 px-4 rounded-xl bg-white hover:bg-gray-50 transition-all shadow-sm border border-gray-200">
             <div className="w-8 h-8 flex items-center justify-center rounded-lg overflow-hidden"><img src={loadImage('navermap')} alt="네이버지도" className="w-full h-full object-cover" /></div>
             <span className="text-[11px] text-gray-700 font-medium">{weddingData.location.navigation.naver}</span>
           </a>

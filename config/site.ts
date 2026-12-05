@@ -13,7 +13,7 @@ export const siteConfig = {
         time: "낮 12시 10분",
         // 감사 화면 D+n 계산 기준 (ThankYou)
         iso: "2027-04-04T12:10:00",
-        firstMeet: "2020-03-31T00:00:00" // 실제 처음 만난 날짜로 수정하세요
+        firstMeet: "2025-04-12T00:00:00" // 실제 처음 만난 날짜로 수정하세요
     },
 
     // 결혼식장 정보
@@ -22,11 +22,11 @@ export const siteConfig = {
         hall: "5층 제니스홀",
         address: "서울 강서구 공항대로36길 57, 5층",
         addressShort: "서울 강서구 공항대로36길 57",
-        tel: "02-3664-5000",
+        tel: "1661-3303",
         // 지도 좌표 (네이버 지도 · 카카오맵 · 티맵 공통 - 더뉴컨벤션웨딩 위치)
         coordinates: {
-            lat: 37.558356,
-            lng: 126.837186
+            lat: 37.556488,
+            lng: 126.836984
         }
     },
 
@@ -42,18 +42,18 @@ export const siteConfig = {
         bus: {
             title: "버스",
             items: [
-                { label: "발산역 / 강서구청사거리 정류장 하차", value: "도보 약 3~5분 소요" }
+                { label: "발산역 / ", value: "도보 약 1분 소요" }
             ],
             routes: {
-                green: { label: "지선", value: "6629, 6630, 6632, 6642, 6645, 6648, 6712" },
-                blue: { label: "간선", value: "601, 605, 652, 654, 661" }
+                red: { label: "광역", value: "652, 661" }
+				green: { label: "지선", value: "6629, 6630, 6648, 6657, N64" },
+                blue: { label: "간선", value: "652, 661" }
             }
         },
         train: {
             title: "지하철",
             items: [
-                { label: "5호선 발산역", value: "3번 또는 4번 출구에서 도보 약 5분" },
-                { label: "9호선 양천향교역", value: "6번 출구에서 도보 약 10분" }
+                { label: "5호선 발산역", value: "8번 또는 7번 출구에서 도보 약 3분" },
             ]
         }
     },
@@ -107,7 +107,7 @@ export const siteConfig = {
 
     // 푸터
     footer: {
-        name: "made by Gayul",
+        name: "made by 창준",
         copyright: `Copyright © 2027 All Rights Reserved.`
     }
 };
