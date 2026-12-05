@@ -14,25 +14,25 @@ export const imageUrls: Record<string, string> = {
     'wedding-01': '/images/hero.jpg',
     'wedding-02': '/images/gallery1.jpg',
     'wedding-03': '/images/gallery2.jpg',
-    'wedding-04': '/images/gallery3.jpg',
-    'wedding-05': '/images/gallery1.jpg',
-    'wedding-06': '/images/gallery2.jpg',
-    'wedding-07': '/images/gallery3.jpg',
-    'wedding-08': '/images/gallery1.jpg',
-    'wedding-09': '/images/gallery2.jpg',
-    'wedding-10': '/images/gallery3.jpg',
-    'wedding-11': '/images/gallery1.jpg',
-    'wedding-12': '/images/gallery2.jpg',
-    'wedding-13': '/images/gallery1.jpg',
-    'wedding-14': '/images/gallery2.jpg',
-    'wedding-15': '/images/gallery3.jpg',
+    'wedding-04': '/images/groom.jpg',
+    'wedding-05': '/images/bride.jpg',
+    'wedding-06': '/images/hero.jpg',
+    'wedding-07': '/images/gallery1.jpg',
+    'wedding-08': '/images/gallery2.jpg',
+    'wedding-09': '/images/groom.jpg',
+    'wedding-10': '/images/bride.jpg',
+    'wedding-11': '/images/hero.jpg',
+    'wedding-12': '/images/gallery1.jpg',
+    'wedding-13': '/images/gallery2.jpg',
+    'wedding-14': '/images/groom.jpg',
+    'wedding-15': '/images/bride.jpg',
 
-    // 특별 용도 이미지
-    'wedding-81':  '/images/hero.jpg',
-    'wedding-98':  '/images/gallery1.jpg',
-    'wedding-99':  '/images/gallery2.jpg',
-    'wedding-100': '/images/gallery3.jpg',
-    'wedding-101': '/images/gallery1.jpg',
+	// 특별 용도 이미지
+	'wedding-81':  '/images/hero.jpg',     // 엔딩(Closing) 섹션 사진
+	'wedding-98':  '/images/bride.jpg',    // 두 사람의 이야기 - 오른쪽 사진 (신부)
+	'wedding-99':  '/images/groom.jpg',    // 두 사람의 이야기 - 왼쪽 사진 (신랑)
+	'wedding-100': '/images/hero.jpg',     // 메인 첫 화면(Hero) 배경 사진
+	'wedding-101': '/images/gallery1.jpg',
 
     // 카카오톡 공유 카드 썸네일
     // 절대 URL을 넣으면 그대로 쓰고, 상대 경로면 배포 도메인을 앞에 붙입니다.
