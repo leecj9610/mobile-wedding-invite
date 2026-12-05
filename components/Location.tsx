@@ -339,12 +339,15 @@ const Location: React.FC = () => {
                 <p className="text-sm text-gray-500 mb-1">{item.value}</p>
               </div>
             ))}
-            {transport.bus.routes && (
-              <div className="text-xs text-gray-500 space-y-1 bg-white border border-gray-100 p-3 rounded-lg">
-                <p><span className="text-green-600 font-medium font-bold">{transport.bus.routes.green.label}</span> {transport.bus.routes.green.value}</p>
-                <p><span className="text-blue-600 font-medium font-bold">{transport.bus.routes.blue.label}</span> {transport.bus.routes.blue.value}</p>
-              </div>
-            )}
+			{transport.bus.routes && (
+			  <div className="text-xs text-gray-500 space-y-1 bg-white border border-gray-100 p-3 rounded-lg">
+				{transport.bus.routes.red && (
+				  <p><span className="text-red-600 font-medium font-bold">{transport.bus.routes.red.label}</span> {transport.bus.routes.red.value}</p>
+				)}
+				<p><span className="text-green-600 font-medium font-bold">{transport.bus.routes.green.label}</span> {transport.bus.routes.green.value}</p>
+				<p><span className="text-blue-600 font-medium font-bold">{transport.bus.routes.blue.label}</span> {transport.bus.routes.blue.value}</p>
+			  </div>
+			)}
           </div>
           <div className="border-b border-gray-100 mt-8"></div>
         </motion.section>

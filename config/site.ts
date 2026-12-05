@@ -42,7 +42,7 @@ export const siteConfig = {
         bus: {
             title: "버스",
             items: [
-                { label: "발산역 / ", value: "도보 약 1분 소요" }
+                { label: "발산역(중)", value: "도보 약 1분 소요" }
             ],
             routes: {
                 red: { label: "광역", value: "652, 661" },
