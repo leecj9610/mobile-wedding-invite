@@ -28,11 +28,11 @@ export const imageUrls: Record<string, string> = {
     //'wedding-15': '/images/gallery3.png',
 
     // 특별 용도 이미지
-    'wedding-81':  '/images/hero.png',
-    'wedding-98':  '/images/gallery1.png',
-    'wedding-99':  '/images/gallery2.png',
-    'wedding-100': '/images/gallery3.png',
-    'wedding-101': '/images/gallery1.png',
+    'wedding-81':  '/images/hero.jpg',
+    'wedding-98':  '/images/gallery1.jpg',
+    'wedding-99':  '/images/gallery2.jpg',
+    'wedding-100': '/images/gallery3.jpg',
+    'wedding-101': '/images/gallery1.jpg',
 
     // 카카오톡 공유 카드 썸네일
     // 절대 URL을 넣으면 그대로 쓰고, 상대 경로면 배포 도메인을 앞에 붙입니다.
