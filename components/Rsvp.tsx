@@ -136,7 +136,7 @@ const Rsvp: React.FC<RsvpProps> = ({ onModalStateChange }) => {
                     <div className="space-y-2 text-gray-600 mb-8 font-myeongjo text-base">
                         <p>{weddingData.common.date.full}</p>
                         <p>{weddingData.common.date.time}</p>
-                        <p className="pt-2 font-gowoon text-sm opacity-80">{weddingData.common.location.name}</p>
+						<p className="pt-2 font-gowoon text-sm opacity-80">{weddingData.common.location.name}, {weddingData.common.location.hall}</p>
                     </div>
 
                     <button
