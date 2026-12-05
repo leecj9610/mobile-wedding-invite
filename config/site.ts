@@ -45,7 +45,7 @@ export const siteConfig = {
                 { label: "발산역 / ", value: "도보 약 1분 소요" }
             ],
             routes: {
-                red: { label: "광역", value: "652, 661" }
+                red: { label: "광역", value: "652, 661" },
 				green: { label: "지선", value: "6629, 6630, 6648, 6657, N64" },
                 blue: { label: "간선", value: "652, 661" }
             }
