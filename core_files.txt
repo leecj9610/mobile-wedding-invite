@@ -1,0 +1,728 @@
+================= package.json =================
+{
+  "name": "luxury-glass-wedding-invitation",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "firebase": "^12.7.0",
+    "framer-motion": "^12.23.26",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3",
+    "react-masonry-css": "^1.0.16"
+  },
+  "devDependencies": {
+    "@netlify/functions": "^5.1.2",
+    "@types/node": "^22.14.0",
+    "@vercel/node": "^5.5.28",
+    "@vitejs/plugin-react": "^5.0.0",
+    "sharp": "^0.34.5",
+    "typescript": "~5.8.2",
+    "vite": "^6.2.0"
+  }
+}
+================= vite.config.ts =================
+import path from 'path';
+import { defineConfig, loadEnv } from 'vite';
+import react from '@vitejs/plugin-react';
+
+export default defineConfig(({ mode }) => {
+    const env = loadEnv(mode, '.', '');
+    return {
+      server: {
+        port: 3000,
+        host: '0.0.0.0',
+      },
+      plugins: [react()],
+      resolve: {
+        alias: {
+          '@': path.resolve(__dirname, '.'),
+        }
+      }
+    };
+});
+================= App.tsx =================
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import Hero from './components/Hero';
+import Intro from './components/Intro';
+import MainContent from './components/MainContent';
+import OpeningSequence from './components/OpeningSequence';
+import ShareButton from './components/ShareButton';
+import ForsythiaParticles from './components/ForsythiaParticles';
+import { preloadGalleryImages } from './lib/image-loader';
+import AdminPage from './components/Admin/AdminPage';
+import ThankYou from './components/ThankYou';
+
+const SECTIONS = ['hero', 'main'];
+
+const App: React.FC = () => {
+  const [currentIdx, setCurrentIdx] = useState(0); // 0 or 1
+  const [isScrolling, setIsScrolling] = useState(false);
+  const [showBrowserPrompt, setShowBrowserPrompt] = useState(false);
+  const [showOpening, setShowOpening] = useState(true);
+  const [isAnyModalOpen, setIsAnyModalOpen] = useState(false);
+
+  // URL에 admin=true가 포함되어 있으면 초기값부터 true로 설정 (깜빡임 방지)
+  const [isAdminMode] = useState(() => {
+    if (typeof window !== 'undefined') {
+      const searchParams = new URLSearchParams(window.location.search);
+      return searchParams.get('admin') === 'true';
+    }
+    return false;
+  });
+
+  if (isAdminMode) {
+    return <AdminPage />;
+  }
+
+  // [NEW] 데모용 버튼 상태 (결혼식 전/후 토글)
+  const [isAfterWedding, setIsAfterWedding] = useState(false);
+
+  const touchStartY = useRef(0);
+  const mainContentRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // [NEW] 오프닝 시작 시 갤러리 이미지 백그라운드 프리로드
+  useEffect(() => {
+    preloadGalleryImages();
+  }, []);
+
+
+
+  // 카카오톡 웹뷰에서 외부 브라우저로 열기
+  const openInExternalBrowser = () => {
+    const currentUrl = window.location.href;
+    const isAndroid = /Android/.test(navigator.userAgent);
+    const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+
+    if (isAndroid) {
+      window.location.href = `intent://${currentUrl.replace(/^https?:\/\//, '')}#Intent;scheme=https;package=com.android.chrome;end;`;
+    } else if (isIOS) {
+      window.location.href = `kakaotalk://web/openExternal?url=${encodeURIComponent(currentUrl)}`;
+    }
+  };
+
+  const handleScroll = useCallback((delta: number) => {
+    if (isScrolling || isAnyModalOpen || showOpening) return;
+
+    if (currentIdx === 1) {
+      // Logic for MainContent (index 1)
+      if (mainContentRef.current) {
+        if (mainContentRef.current.scrollTop <= 0 && delta < 0) {
+          // Top of MainContent and scrolling UP -> Go to Hero
+          setIsScrolling(true);
+          setCurrentIdx(0);
+          setTimeout(() => setIsScrolling(false), 800);
+        }
+        // Otherwise let native scroll happen
+      }
+      return;
+    }
+
+    if (delta > 0 && currentIdx < SECTIONS.length - 1) {
+      setIsScrolling(true);
+      setCurrentIdx(prev => prev + 1);
+      setTimeout(() => setIsScrolling(false), 800);
+    } else if (delta < 0 && currentIdx > 0) {
+      setIsScrolling(true);
+      setCurrentIdx(prev => prev - 1);
+      setTimeout(() => setIsScrolling(false), 800);
+    }
+  }, [isScrolling, currentIdx, isAnyModalOpen, showOpening]);
+
+
+
+  // 주소창과 하단 바 자동 숨김 (모바일 브라우저)
+  useEffect(() => {
+    const hideAddressBar = () => {
+      setTimeout(() => {
+        window.scrollTo(0, 1);
+      }, 100);
+
+      setTimeout(() => {
+        window.scrollTo(0, 0);
+      }, 300);
+    };
+
+    hideAddressBar();
+    window.addEventListener('orientationchange', hideAddressBar);
+
+    return () => {
+      window.removeEventListener('orientationchange', hideAddressBar);
+    };
+  }, []);
+
+  useEffect(() => {
+    const onWheel = (e: WheelEvent) => {
+      // Only hijack wheel if NOT in MainContent or if at top of MainContent going up
+      if (currentIdx !== 1) {
+        handleScroll(e.deltaY);
+      } else {
+        if (mainContentRef.current && mainContentRef.current.scrollTop <= 0 && e.deltaY < 0) {
+          handleScroll(e.deltaY);
+        }
+      }
+    };
+
+    const onTouchStart = (e: TouchEvent) => {
+      touchStartY.current = e.touches[0].clientY;
+    };
+
+    const onTouchEnd = (e: TouchEvent) => {
+      const touchEndY = e.changedTouches[0].clientY;
+      const delta = touchStartY.current - touchEndY;
+      if (Math.abs(delta) > 50) {
+        // Only hijack touch if NOT in MainContent or if at top of MainContent going up
+        if (currentIdx !== 1) {
+          handleScroll(delta);
+        } else {
+          if (mainContentRef.current && mainContentRef.current.scrollTop <= 0 && delta < 0) {
+            handleScroll(delta);
+          }
+        }
+      }
+    };
+
+    window.addEventListener('wheel', onWheel);
+    window.addEventListener('touchstart', onTouchStart);
+    window.addEventListener('touchend', onTouchEnd);
+
+    return () => {
+      window.removeEventListener('wheel', onWheel);
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchend', onTouchEnd);
+    };
+  }, [handleScroll, currentIdx]);
+
+  // Hero 섹션 자동 스크롤 (3초 후 이동)
+  useEffect(() => {
+    if (currentIdx !== 0 || showOpening || isAnyModalOpen) return;
+
+    const timer = setTimeout(() => {
+      handleScroll(100);
+    }, 3500);
+
+    return () => clearTimeout(timer);
+  }, [currentIdx, showOpening, isAnyModalOpen, handleScroll]);
+
+  // 마우스 드래그 스크롤 (PC용)
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    let isDown = false;
+    let startY = 0;
+    let startScrollTop = 0;
+    let isDraggingAction = false; // 실제 드래그가 발생했는지 체크
+
+    // 모바일(터치 디바이스) 감지 - 간단한 체크
+    const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+
+    const handleMouseDown = (e: MouseEvent) => {
+      // 모바일에서는 마우스 로직 무시 (터치 이벤트와 충돌 방지 및 불필요한 실행 방지)
+      if (isTouchDevice) return;
+
+      if (isAnyModalOpen || showOpening) return;
+
+      // 버튼이나 인터랙티브 요소 클릭 시 드래그 로직 실행 방지
+      const target = e.target as HTMLElement;
+      if (target.closest('button, a, input, textarea, [role="button"], .interactive')) {
+        return;
+      }
+
+      // MainContent(1)가 아닐 때(Hero) 또는 MainContent일 때 로직 분기
+      // Hero(0) 또는 MainContent(1) 모두 드래그 제스처 지원
+
+      isDown = true;
+      isDraggingAction = false;
+      startY = e.clientY;
+
+      // Cursor change via DOM to avoid re-render
+      container.style.cursor = 'grabbing';
+
+      if (currentIdx === 1 && mainContentRef.current) {
+        startScrollTop = mainContentRef.current.scrollTop;
+      }
+
+      document.body.style.userSelect = 'none';
+      if (currentIdx === 0) {
+        document.body.style.cursor = 'grabbing';
+      }
+    };
+
+    const handleMouseMove = (e: MouseEvent) => {
+      if (!isDown) return;
+      e.preventDefault();
+
+      const y = e.clientY;
+      const deltaY = startY - y; // 양수면 아래로 스크롤(손가락 위로), 음수면 위로 스크롤(손가락 아래로)
+
+      // 아주 작은 움직임은 무시 (오클릭 방지)
+      if (Math.abs(deltaY) > 5) {
+        isDraggingAction = true;
+      }
+
+      if (currentIdx === 1 && mainContentRef.current) {
+        // MainContent: 실제 스크롤 이동
+        const walk = deltaY * 2.5; // 감도 2.5
+        mainContentRef.current.scrollTop = startScrollTop + walk;
+      }
+    };
+
+    const handleMouseUp = (e: MouseEvent) => {
+      if (!isDown) return;
+      isDown = false;
+
+      container.style.cursor = currentIdx === 1 ? 'grab' : 'default';
+      document.body.style.userSelect = '';
+      if (currentIdx === 0) {
+        document.body.style.cursor = '';
+      }
+
+      // Hero(0) 섹션에서의 드래그 처리 (섹션 이동)
+      if (currentIdx === 0 && isDraggingAction) {
+        const y = e.clientY;
+        const deltaY = startY - y;
+
+        // 위로 드래그 (다음 섹션으로) - 감도 조절 (50 -> 30)
+        if (deltaY > 30) {
+          handleScroll(100);
+        }
+      }
+    };
+
+    container.addEventListener('mousedown', handleMouseDown);
+    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mouseup', handleMouseUp);
+
+    // 초기 커서 설정
+    if (!isTouchDevice && currentIdx === 1) {
+      container.style.cursor = 'grab';
+    } else {
+      container.style.cursor = 'default';
+    }
+
+    return () => {
+      container.removeEventListener('mousedown', handleMouseDown);
+      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('mouseup', handleMouseUp);
+      document.body.style.userSelect = '';
+      document.body.style.cursor = '';
+      container.style.cursor = '';
+    };
+  }, [currentIdx, isAnyModalOpen, showOpening, handleScroll]);
+
+  // [NEW] 결혼식 이후면 감사 페이지 렌더링
+  if (isAfterWedding) {
+    return (
+      <div className="fixed inset-0 bg-gray-100 flex justify-center items-center overflow-hidden">
+        <div className="relative w-full h-full max-w-[430px] md:max-w-[550px] bg-[#f8f8f8] shadow-2xl overflow-hidden">
+          <ThankYou onModalStateChange={setIsAnyModalOpen} />
+
+          {/* 데모 토글 버튼 (ThankYou 내부) */}
+          <button
+            onClick={() => setIsAfterWedding(false)}
+            className="absolute bottom-6 right-6 z-[9999] bg-gray-800/90 text-white px-5 py-3 rounded-2xl shadow-xl text-xs font-bold tracking-wide hover:bg-black transition-colors flex items-center gap-2 backdrop-blur-md"
+          >
+            <i className="fa-regular fa-envelope"></i>
+            <span>청첩장 보기</span>
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="fixed inset-0 bg-gray-100 flex justify-center items-center overflow-hidden">
+      <div
+        ref={containerRef}
+        className="relative w-full h-full max-w-[430px] md:max-w-[550px] bg-[#f8f8f8] shadow-2xl overflow-hidden select-none"
+
+      >
+        {showOpening && <OpeningSequence onComplete={() => setShowOpening(false)} />}
+        <ForsythiaParticles />
+
+        {showBrowserPrompt && (
+          <div className="absolute inset-0 bg-black/60 flex items-center justify-center z-[9999]">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.3 }}
+              className="bg-white rounded-3xl p-8 max-w-sm mx-4 shadow-2xl"
+            >
+              <div className="text-center">
+                <div className="text-4xl mb-4">🌐</div>
+                <h3 className="text-xl font-bold mb-2 text-gray-800">더 나은 경험을 위해</h3>
+                <p className="text-sm text-gray-600 mb-8 leading-relaxed">
+                  카카오톡 브라우저보다 외부 브라우저에서<br />더 빠르고 부드럽게 감상할 수 있습니다.
+                </p>
+                <div className="flex gap-3">
+                  <button
+                    onClick={() => setShowBrowserPrompt(false)}
+                    className="flex-1 py-3 px-4 rounded-xl border-2 border-gray-300 text-gray-700 font-bold hover:bg-gray-50 transition-all active:scale-95"
+                  >
+                    계속 보기
+                  </button>
+                  <button
+                    onClick={openInExternalBrowser}
+                    className="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-blue-500 to-blue-600 text-white font-bold hover:shadow-lg transition-all active:scale-95"
+                  >
+                    브라우저 열기
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        )}
+
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={SECTIONS[currentIdx]}
+            initial={{ opacity: 0, y: currentIdx === 1 ? 20 : 100 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -100 }}
+            transition={{ duration: 0.6, ease: "easeInOut" }}
+            className="h-full w-full will-change-transform transform-gpu"
+          >
+            {currentIdx === 0 && <Hero startAnimation={!showOpening} />}
+            {currentIdx === 1 && (
+              <MainContent
+                ref={mainContentRef}
+                onModalStateChange={setIsAnyModalOpen}
+              />
+            )}
+          </motion.div>
+        </AnimatePresence>
+
+        {currentIdx >= 1 && <ShareButton />}
+
+        {/* 데모 토글 버튼 (청첩장 메인) */}
+        {!isAnyModalOpen && (
+          <button
+            onClick={() => setIsAfterWedding(true)}
+            className="absolute bottom-6 right-6 z-[9999] bg-gray-800/90 text-white px-5 py-3 rounded-2xl shadow-xl text-xs font-bold tracking-wide hover:bg-black transition-colors flex items-center gap-2 backdrop-blur-md"
+          >
+            <i className="fa-solid fa-gift"></i>
+            <span>감사인사 보기</span>
+          </button>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default App;
+================= hooks\useWeddingData.tsx =================
+import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { usePrivateInfo, PrivateInfo } from './usePrivateInfo';
+import { createWeddingData } from '../data/content';
+
+/**
+ * [NEW] 웨딩 데이터 Context
+ * 
+ * 민감정보를 API에서 로드하여 전체 앱에 제공합니다.
+ * 
+ * @author gayul.kim
+ * @since 2026-01-31
+ */
+
+// 웨딩 데이터 타입 (createWeddingData 반환 타입)
+type WeddingData = ReturnType<typeof createWeddingData>;
+
+interface WeddingDataContextType {
+    weddingData: WeddingData;
+    privateInfo: PrivateInfo | null;
+    loading: boolean;
+    error: Error | null;
+}
+
+const WeddingDataContext = createContext<WeddingDataContextType | null>(null);
+
+interface WeddingDataProviderProps {
+    children: ReactNode;
+}
+
+export const WeddingDataProvider: React.FC<WeddingDataProviderProps> = ({ children }) => {
+    const { data: privateInfo, loading, error } = usePrivateInfo();
+    const [weddingData, setWeddingData] = useState<WeddingData>(() => createWeddingData());
+
+    // privateInfo가 로드되면 weddingData 업데이트
+    useEffect(() => {
+        if (privateInfo) {
+            setWeddingData(createWeddingData({
+                groom: privateInfo.groom,
+                bride: privateInfo.bride,
+                accounts: privateInfo.accounts
+            }));
+        }
+    }, [privateInfo]);
+
+    return (
+        <WeddingDataContext.Provider value={{ weddingData, privateInfo, loading, error }}>
+            {children}
+        </WeddingDataContext.Provider>
+    );
+};
+
+/**
+ * 웨딩 데이터 사용 훅
+ * 
+ * @returns {WeddingDataContextType} 웨딩 데이터 및 로딩 상태
+ */
+export const useWeddingData = (): WeddingDataContextType => {
+    const context = useContext(WeddingDataContext);
+    if (!context) {
+        throw new Error('useWeddingData must be used within a WeddingDataProvider');
+    }
+    return context;
+};
+================= config\site.ts =================
+/**
+ * [NEW] 결혼식 기본 정보 설정
+ */
+
+export const siteConfig = {
+    // 결혼 날짜
+    date: {
+        full: "2027. 04. 04. 일요일",
+        year: "2027",
+        month: "04",
+        day: "04",
+        weekDay: "일요일",
+        time: "낮 12시 10분",
+        // 감사 화면 D+n 계산 기준 (ThankYou)
+        iso: "2027-04-04T12:10:00",
+        firstMeet: "2025-04-12T00:00:00" // 실제 처음 만난 날짜로 수정하세요
+    },
+
+    // 결혼식장 정보
+    location: {
+        name: "더뉴컨벤션웨딩",
+        hall: "5층 제니스홀",
+        address: "서울 강서구 공항대로36길 57, 5층",
+        addressShort: "서울 강서구 공항대로36길 57",
+        tel: "1661-3303",
+        // 지도 좌표 (네이버 지도 · 카카오맵 · 티맵 공통 - 더뉴컨벤션웨딩 위치)
+        coordinates: {
+            lat: 37.556488,
+            lng: 126.836984
+        }
+    },
+
+    // 대중교통 안내
+    transport: {
+        car: {
+            title: "자가용",
+            items: [
+                { label: "내비게이션", value: "'더뉴컨벤션웨딩' 또는 '공항대로36길 57' 검색" },
+                { label: "주차 안내", value: "건물 내 지하 주차장 및 외부 지정 주차장 이용", subValue: "하객 2시간 무료 주차 (안내데스크 주차권 수령)" }
+            ]
+        },
+        bus: {
+            title: "버스",
+            items: [
+                { label: "발산역(중)", value: "도보 약 1분 소요" }
+            ],
+            routes: {
+                red: { label: "광역", value: "3000, 3000-1, 6003" },
+				green: { label: "지선", value: "6629, 6630, 6648, 6657, N64" },
+                blue: { label: "간선", value: "601, 605, 654, 661, 652" }
+            }
+        },
+        train: {
+            title: "지하철",
+            items: [
+                { label: "5호선 발산역", value: "8번 또는 7번 출구에서 도보 약 3분" },
+            ]
+        }
+    },
+
+    // 인터뷰 Q&A (개인화 가능)
+    interviews: [
+        {
+            question: "Q1. 결혼을 앞둔 소감",
+            groom: `드디어 장가갑니다!
+평생 옆에 있고 싶은 사람을 만났습니다.
+앞으로 더 잘해줄게요.
+잘 살겠습니다.`,
+            bride: `설레는 첫 만남을 지나
+인생의 동반자로 새로 시작합니다.
+앞으로 더 사랑하고 잘 살게요.
+지켜봐주세요!`
+        },
+        {
+            question: "Q2. 결혼을 결심한 계기는?",
+            answer: `함께하는 모든 시간이 편안하고 즐거웠습니다.
+이 사람과라면 평생 같은 방향을 바라보며
+행복하게 살아갈 수 있겠다는 확신이 들었습니다.`
+        },
+        {
+            question: "Q3. 서로 어떤 배우자가 될건가요?",
+            groom: `설거지 잘하고, 무거운 건 다 들고,
+언제나 든든한 편이 되어주는 남편이 되겠습니다.`,
+            bride: `서로 아끼고 배려하며
+따뜻한 가정을 만드는 아내가 되겠습니다.`
+        }
+    ],
+
+    // 인사말 (개인화 가능)
+    greeting: {
+        opening: "봄날의 설렘, 저희 결혼합니다.",
+        main: `따뜻한 봄바람이 불어오는 4월,
+서로를 향한 믿음과 사랑으로
+이제는 부부라는 이름으로 함께 걸어가려 합니다.
+
+봄에는 화사한 꽃이 되어주고
+여름에는 시원한 그늘이 되어주겠습니다.
+가을에는 넉넉한 마음이 되어주고
+겨울에는 따뜻한 온기가 되어
+평생을 서로에게 버팀목이 되어주겠습니다.
+
+새로운 시작의 첫걸음,
+함께 축복해 주시면 감사하겠습니다.`,
+        closing: `응원하고 격려해주시는 모든 분들께 감사드리며
+행복하게 잘 살겠습니다.`
+    },
+
+    // 푸터
+    footer: {
+        name: "made by 창준",
+        copyright: `Copyright © 2027 All Rights Reserved.`
+    }
+};================= data\content.ts =================
+import { demoInfo, demoOrigin } from '../config/demo-info';
+import { siteConfig, uiText } from '../config';
+
+const defaultPersonInfo = {
+    groom: {
+        name: "신랑",
+        firstName: "신랑",
+        phone: "010-****-****",
+        parents: {
+            father: { name: "", phone: "" },
+            mother: { name: "", phone: "" },
+            relation: "아들"
+        }
+    },
+    bride: {
+        name: "신부",
+        firstName: "신부",
+        phone: "010-****-****",
+        parents: {
+            father: { name: "", phone: "" },
+            mother: { name: "", phone: "" },
+            relation: "딸"
+        }
+    }
+};
+
+const defaultAccounts = {
+    groom: [
+        { bank: '은행', name: '이름', num: '****************' }
+    ],
+    bride: [
+        { bank: '은행', name: '이름', num: '****************' }
+    ]
+};
+
+export const createWeddingData = (privateInfo?: {
+    groom: {
+        name: string;
+        firstName: string;
+        phone: string;
+        parents: {
+            father?: { name: string; phone: string };
+            mother?: { name: string; phone: string };
+            relation: string;
+        };
+    };
+    bride: {
+        name: string;
+        firstName: string;
+        phone: string;
+        parents: {
+            father?: { name: string; phone: string };
+            mother?: { name: string; phone: string };
+            relation: string;
+        };
+    };
+    accounts: typeof defaultAccounts;
+}) => {
+    const personInfo = privateInfo || defaultPersonInfo;
+    const accounts = privateInfo?.accounts || defaultAccounts;
+
+    return {
+        common: {
+            groom: personInfo.groom,
+            bride: personInfo.bride,
+            date: siteConfig.date,
+            location: siteConfig.location
+        },
+        opening: {
+            text: siteConfig.greeting.opening
+        },
+        hero: {
+            label: uiText.hero.label,
+            scrollDown: uiText.hero.scrollDown,
+            title: {
+                groom: personInfo.groom.name,
+                bride: personInfo.bride.name,
+                connector: uiText.hero.connector
+            }
+        },
+        intro: {
+            label: uiText.intro.label,
+            title: uiText.intro.title,
+            mainText: siteConfig.greeting.main,
+            contactButton: uiText.intro.contactButton,
+            modal: uiText.intro.modal
+        },
+        profiles: {
+            label: uiText.profiles.label,
+            title: uiText.profiles.title,
+            subtitle: uiText.profiles.subtitle,
+            button: uiText.profiles.button,
+            interviews: siteConfig.interviews
+        },
+        gallery: uiText.gallery,
+        location: {
+            label: uiText.location.label,
+            title: uiText.location.title,
+            venueTitle: uiText.location.venueTitle,
+            copyButton: uiText.location.copyButton,
+            navigation: uiText.location.navigation,
+            transport: siteConfig.transport
+        },
+        rsvp: uiText.rsvp,
+        gift: {
+            ...uiText.gift,
+            accounts: accounts
+        },
+        guestbook: uiText.guestbook,
+        closing: {
+            text: siteConfig.greeting.closing,
+            image: 'wedding-81'
+        },
+        share: {
+            kakao: {
+                title: `${personInfo.groom.name} ♥ ${personInfo.bride.name} 결혼식에 초대합니다`,
+                description: `${siteConfig.date.full}\n${siteConfig.location.name} ${siteConfig.location.hall}`,
+                button: uiText.share.kakao.button,
+                alert: uiText.share.kakao.alert
+            }
+        },
+        footer: siteConfig.footer
+    };
+};
+
+const isDemo = typeof window !== 'undefined' && window.location.origin === demoOrigin;
+export const weddingData = createWeddingData(isDemo ? demoInfo : undefined);
