@@ -277,10 +277,10 @@ const Location: React.FC<LocationProps> = ({ onModalStateChange }) => {
         animate={{ opacity: 1 }}
         transition={{ duration: 0.6, delay: 0.2 }}
         ref={mapContainerRef}
-        className="relative w-full overflow-hidden shrink-0"
+        className="relative z-0 w-full overflow-hidden shrink-0 isolate"
         style={{ height: '270px' }}
       >
-        <div ref={mapRef} className="w-full h-full bg-gray-200" />
+        <div ref={mapRef} className="relative z-0 w-full h-full bg-gray-200" />
         {!mapLoaded && !error && (
           <div className="absolute inset-0 flex items-center justify-center bg-gray-100">
             <div className="text-center">
