@@ -9,14 +9,12 @@ interface GalleryProps {
 }
 
 const Gallery: React.FC<GalleryProps> = ({ onModalStateChange }) => {
-    // Removed imagesLoaded state as we will show immediately
     const [selectedImage, setSelectedImage] = useState<string | null>(null);
     const carouselRef = useRef<HTMLDivElement>(null);
     const [dragConstraints, setDragConstraints] = useState(0);
 
     useModalBackHandler(!!selectedImage, () => setSelectedImage(null));
 
-    // 17개의 이미지 이름 배열
     const imageNames = [
         'wedding-01', 'wedding-02', 'wedding-03', 'wedding-04',
         'wedding-05', 'wedding-06', 'wedding-07', 'wedding-08',
@@ -26,7 +24,6 @@ const Gallery: React.FC<GalleryProps> = ({ onModalStateChange }) => {
 
     const images = imageNames.map(name => loadImage(name));
 
-    // Calculate constraints and handle resize
     useEffect(() => {
         const updateConstraints = () => {
             if (carouselRef.current) {
@@ -36,7 +33,6 @@ const Gallery: React.FC<GalleryProps> = ({ onModalStateChange }) => {
             }
         };
 
-        // 초기 실행 및 약간의 지연 후 재실행 (이미지 렌더링 등 고려)
         updateConstraints();
         const timer = setTimeout(updateConstraints, 500);
 
@@ -45,7 +41,7 @@ const Gallery: React.FC<GalleryProps> = ({ onModalStateChange }) => {
             window.removeEventListener('resize', updateConstraints);
             clearTimeout(timer);
         };
-    }, [images]); // images가 변경되면 재계산
+    }, [images]);
 
     const [direction, setDirection] = useState(0);
 
@@ -53,19 +49,16 @@ const Gallery: React.FC<GalleryProps> = ({ onModalStateChange }) => {
         enter: (direction: number) => {
             return {
                 x: direction > 0 ? 1000 : -1000,
-                // opacity 제거: 깜빡임 방지
             };
         },
         center: {
             zIndex: 1,
             x: 0,
-            // opacity 제거
         },
         exit: (direction: number) => {
             return {
                 zIndex: 0,
                 x: direction < 0 ? 1000 : -1000,
-                // opacity 제거
             };
         }
     };
@@ -91,7 +84,6 @@ const Gallery: React.FC<GalleryProps> = ({ onModalStateChange }) => {
         return Math.abs(offset) * velocity;
     };
 
-    // [MIG] 모달 오픈 시 배경 스크롤 잠금 및 부모에게 알림 (섹션 이동 방지)
     useEffect(() => {
         if (selectedImage) {
             document.body.style.overflow = 'hidden';
@@ -107,17 +99,22 @@ const Gallery: React.FC<GalleryProps> = ({ onModalStateChange }) => {
         };
     }, [selectedImage, onModalStateChange]);
 
-    // 팝업에서 스크롤 이벤트가 부모로 전파되지 않도록 차단
     const handlePopupWheel = (e: React.WheelEvent) => {
         e.stopPropagation();
     };
 
-    const handlePopupTouch = (e: React.TouchEvent) => {
+    const handlePopupTouchMove = (e: React.TouchEvent) => {
         e.stopPropagation();
+        if (e.touches.length > 1) {
+            e.preventDefault();
+        }
     };
 
     return (
-        <div className="h-full w-full flex flex-col items-center bg-white px-6 pb-6 md:px-12 md:pb-12 overflow-hidden">
+        <div
+            className="h-full w-full flex flex-col items-center bg-white px-6 pb-6 md:px-12 md:pb-12 overflow-hidden"
+            style={{ touchAction: 'pan-y' }}
+        >
             <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -136,10 +133,12 @@ const Gallery: React.FC<GalleryProps> = ({ onModalStateChange }) => {
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.6, delay: 0.2 }}
                 className="relative w-full max-w-4xl flex flex-col items-center min-h-[50vh] md:min-h-[600px]"
+                style={{ touchAction: 'pan-x pan-y' }}
             >
                 <motion.div
                     ref={carouselRef}
                     className="w-full overflow-hidden cursor-grab h-full py-4"
+                    style={{ touchAction: 'pan-x pan-y' }}
                     whileTap={{ cursor: 'grabbing' }}
                 >
                     <motion.div
@@ -148,6 +147,7 @@ const Gallery: React.FC<GalleryProps> = ({ onModalStateChange }) => {
                         dragConstraints={{ right: 0, left: -dragConstraints }}
                         dragTransition={{ bounceStiffness: 200, bounceDamping: 20 }}
                         style={{
+                            touchAction: 'pan-x',
                             willChange: 'transform',
                             backfaceVisibility: 'hidden',
                             WebkitBackfaceVisibility: 'hidden',
@@ -163,11 +163,20 @@ const Gallery: React.FC<GalleryProps> = ({ onModalStateChange }) => {
                                     setDirection(0);
                                     setSelectedImage(image);
                                 }}
+                                onTouchMove={(e) => {
+                                    if (e.touches.length > 1) {
+                                        e.preventDefault();
+                                    }
+                                }}
                                 onTouchEnd={(e) => {
                                     e.stopPropagation();
                                 }}
                                 className="flex-shrink-0 aspect-[3/4] rounded-lg shadow-lg overflow-hidden bg-gray-100 interactive relative"
-                                style={{ width: '80vw', maxWidth: '400px' }}
+                                style={{
+                                    width: '80vw',
+                                    maxWidth: '400px',
+                                    touchAction: 'pan-x'
+                                }}
                             >
                                 <img
                                     src={image}
@@ -175,6 +184,7 @@ const Gallery: React.FC<GalleryProps> = ({ onModalStateChange }) => {
                                     decoding="async"
                                     className="w-full h-full object-cover pointer-events-none"
                                     style={{
+                                        touchAction: 'none',
                                         backfaceVisibility: 'hidden',
                                         WebkitBackfaceVisibility: 'hidden',
                                         transform: 'translateZ(0)',
@@ -199,8 +209,9 @@ const Gallery: React.FC<GalleryProps> = ({ onModalStateChange }) => {
                         exit={{ opacity: 0 }}
                         onClick={() => setSelectedImage(null)}
                         onWheel={handlePopupWheel}
-                        onTouchMove={handlePopupTouch}
+                        onTouchMove={handlePopupTouchMove}
                         className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-sm"
+                        style={{ touchAction: 'none' }}
                     >
                         {/* 네비게이션 버튼 (PC/태블릿용) */}
                         <button
@@ -224,7 +235,9 @@ const Gallery: React.FC<GalleryProps> = ({ onModalStateChange }) => {
 
                         <div
                             className="relative w-full h-full flex items-center justify-center p-4 overflow-hidden"
+                            style={{ touchAction: 'none' }}
                             onClick={(e) => e.stopPropagation()}
+                            onTouchMove={handlePopupTouchMove}
                         >
                             <motion.img
                                 key={selectedImage}
@@ -251,12 +264,13 @@ const Gallery: React.FC<GalleryProps> = ({ onModalStateChange }) => {
                                 }}
                                 onContextMenu={(e) => e.preventDefault()}
                                 onTouchStart={(e) => {
-                                    // iOS 롱프레스 방지
                                     e.currentTarget.style.webkitTouchCallout = 'none';
                                 }}
+                                onTouchMove={handlePopupTouchMove}
                                 className="max-w-[95vw] max-h-[85vh] md:max-w-[80vw] lg:max-w-4xl object-contain shadow-2xl no-context-menu"
                                 alt="selected"
                                 style={{
+                                    touchAction: 'pan-x',
                                     willChange: 'transform',
                                     backfaceVisibility: 'hidden',
                                     WebkitBackfaceVisibility: 'hidden',
