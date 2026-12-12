@@ -44,7 +44,7 @@ export const imageUrls: Record<string, string> = {
     'tmap': 'https://res.cloudinary.com/my-wedding/image/upload/v1769862799/unkmaoxvzuylibid2bdw.svg',
 
     // 은행 아이콘 (유지)
-    'webank': 'https://res.cloudinary.com/my-wedding/image/upload/v1769862799/pwcwtfp3ezzid5meynn7.png',
-    'ibkbank': 'https://res.cloudinary.com/my-wedding/image/upload/v1769862798/zqyqaqwwgrsoccqjmtcj.svg',
-    'kakaobank': 'https://res.cloudinary.com/my-wedding/image/upload/v1769862798/qcdvn6jbkw4laudneevy.jpg',
+    'kbbank': 'https://www.google.com/s2/favicons?domain=kbstar.com&sz=64',
+    'nhbank': 'https://www.google.com/s2/favicons?domain=nonghyup.com&sz=64',
+    'hanabank': 'https://www.google.com/s2/favicons?domain=hanabank.com&sz=64',
 };

@@ -10,10 +10,10 @@ interface Account {
 }
 
 const getBankIcon = (bankName: string): string => {
-	if (bankName.includes('우리')) return loadImage('webank');
-	if (bankName.includes('기업')) return loadImage('ibkbank');
-	if (bankName.includes('카카오')) return loadImage('kakaobank');
-	return '';
+    if (bankName.includes('국민은행')) return loadImage('kbbank');
+    if (bankName.includes('농협은행')) return loadImage('nhbank');
+    if (bankName.includes('하나은행')) return loadImage('hanabank');
+    return '';
 };
 
 const AccountCard: React.FC<{
