@@ -237,12 +237,16 @@ const ParkingGuideModal: React.FC<ParkingGuideModalProps> = ({
                         </div>
                         <div
                             className="w-full max-w-2xl max-h-[82vh] overflow-auto rounded-xl bg-white p-1"
+                            style={{ touchAction: 'pinch-zoom pan-x pan-y' }}
                             onClick={(e) => e.stopPropagation()}
+                            onTouchStart={(e) => e.stopPropagation()}
+                            onTouchMove={(e) => e.stopPropagation()}
                         >
                             <img
                                 src={resolvedImage}
                                 alt="이대서울병원 주차 이동 경로 확대"
                                 className="w-full h-auto object-contain select-all"
+                                style={{ touchAction: 'pinch-zoom pan-x pan-y' }}
                             />
                         </div>
                     </motion.div>
