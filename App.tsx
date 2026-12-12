@@ -10,6 +10,12 @@ import AdminPage from './components/Admin/AdminPage';
 import ThankYou from './components/ThankYou';
 
 const SECTIONS = ['hero', 'main'];
+// 2027년 4월 5일 00:00:00 KST (+09:00)
+const THANK_YOU_START_TIMESTAMP = new Date('2027-04-05T00:00:00+09:00').getTime();
+
+const isAfterThankYouCutoff = (): boolean => {
+  return Date.now() >= THANK_YOU_START_TIMESTAMP;
+};
 
 const App: React.FC = () => {
   const [currentIdx, setCurrentIdx] = useState(0); // 0 or 1
@@ -27,12 +33,13 @@ const App: React.FC = () => {
     return false;
   });
 
+  // 2027년 4월 5일 이후에는 초기 화면을 감사인사 페이지로 설정
+  const [isAfterWedding, setIsAfterWedding] = useState<boolean>(() => isAfterThankYouCutoff());
+  const [canShowThankYouToggle, setCanShowThankYouToggle] = useState<boolean>(() => isAfterThankYouCutoff());
+
   if (isAdminMode) {
     return <AdminPage />;
   }
-
-  // [NEW] 데모용 버튼 상태 (결혼식 전/후 토글)
-  const [isAfterWedding, setIsAfterWedding] = useState(false);
 
   const touchStartY = useRef(0);
   const mainContentRef = useRef<HTMLDivElement>(null);
@@ -41,6 +48,20 @@ const App: React.FC = () => {
   // [NEW] 오프닝 시작 시 갤러리 이미지 백그라운드 프리로드
   useEffect(() => {
     preloadGalleryImages();
+  }, []);
+
+  // 2027년 4월 5일 도래 시 자동 감사인사 전환 및 토글 활성화 체크
+  useEffect(() => {
+    const syncCutoffState = () => {
+      if (isAfterThankYouCutoff()) {
+        setCanShowThankYouToggle(true);
+        setIsAfterWedding(true);
+      }
+    };
+
+    syncCutoffState();
+    const interval = setInterval(syncCutoffState, 30000);
+    return () => clearInterval(interval);
   }, []);
 
   // 전역 핀치 줌 차단 (약도 확대 뷰어 내부 data-allow-pinch="true"만 허용)
@@ -288,14 +309,14 @@ const App: React.FC = () => {
     };
   }, [currentIdx, isAnyModalOpen, showOpening, handleScroll]);
 
-  // [NEW] 결혼식 이후면 감사 페이지 렌더링
-  if (isAfterWedding) {
+  // 2027년 4월 5일 이후 감사 페이지 렌더링
+  if (isAfterWedding && canShowThankYouToggle) {
     return (
       <div className="fixed inset-0 bg-gray-100 flex justify-center items-center overflow-hidden">
         <div className="relative w-full h-full max-w-[430px] md:max-w-[550px] bg-[#f8f8f8] shadow-2xl overflow-hidden">
           <ThankYou onModalStateChange={setIsAnyModalOpen} />
 
-          {/* 데모 토글 버튼 (ThankYou 내부) */}
+          {/* 청첩장 보기 버튼 유지 */}
           <button
             onClick={() => setIsAfterWedding(false)}
             className="absolute bottom-6 right-6 z-[9999] bg-gray-800/90 text-white px-5 py-3 rounded-2xl shadow-xl text-xs font-bold tracking-wide hover:bg-black transition-colors flex items-center gap-2 backdrop-blur-md"
@@ -369,8 +390,8 @@ const App: React.FC = () => {
           </motion.div>
         </AnimatePresence>
 
-        {/* 데모 토글 버튼 (청첩장 메인) */}
-        {!isAnyModalOpen && (
+        {/* 2027년 4월 5일 이전에는 감사인사 버튼 미노출 */}
+        {canShowThankYouToggle && !isAnyModalOpen && (
           <button
             onClick={() => setIsAfterWedding(true)}
             className="absolute bottom-6 right-6 z-[9999] bg-gray-800/90 text-white px-5 py-3 rounded-2xl shadow-xl text-xs font-bold tracking-wide hover:bg-black transition-colors flex items-center gap-2 backdrop-blur-md"
