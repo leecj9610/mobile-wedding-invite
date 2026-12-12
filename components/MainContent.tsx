@@ -8,15 +8,13 @@ import Rsvp from './Rsvp';
 import Gift from './Gift';
 import Guestbook from './Guestbook';
 import Closing from './Closing';
-import { weddingData } from '@/data/content';
+import { useWeddingData } from '../hooks/useWeddingData';
 
 interface MainContentProps {
     onModalStateChange: (isOpen: boolean) => void;
     onScroll?: (e: React.UIEvent<HTMLDivElement>) => void;
     onActiveSectionChange?: (sectionId: string) => void;
 }
-
-const SECTIONS = ['intro', 'rsvp', 'profiles', 'gallery', 'location', 'gift', 'guestbook'];
 
 const SectionDivider = () => (
     <div className="py-28 flex items-center justify-center opacity-30">
@@ -27,8 +25,14 @@ const SectionDivider = () => (
 );
 
 const MainContent = forwardRef<HTMLDivElement, MainContentProps>(({ onModalStateChange, onScroll, onActiveSectionChange }, ref) => {
+    const { weddingData, isJeju } = useWeddingData();
+
     useEffect(() => {
         if (!onActiveSectionChange) return;
+
+        const sections = isJeju
+            ? ['intro', 'profiles', 'gallery', 'location', 'gift', 'guestbook']
+            : ['intro', 'rsvp', 'profiles', 'gallery', 'location', 'gift', 'guestbook'];
 
         const options = {
             root: (ref as React.RefObject<HTMLDivElement>).current,
@@ -46,13 +50,13 @@ const MainContent = forwardRef<HTMLDivElement, MainContentProps>(({ onModalState
 
         const observer = new IntersectionObserver(callback, { ...options, root: null });
 
-        SECTIONS.forEach((section) => {
+        sections.forEach((section) => {
             const element = document.getElementById(section);
             if (element) observer.observe(element);
         });
 
         return () => observer.disconnect();
-    }, [onActiveSectionChange, ref]);
+    }, [onActiveSectionChange, ref, isJeju]);
 
     return (
         <div
@@ -68,11 +72,15 @@ const MainContent = forwardRef<HTMLDivElement, MainContentProps>(({ onModalState
 
             <SectionDivider />
 
-            <section id="rsvp">
-                <Rsvp onModalStateChange={onModalStateChange} />
-            </section>
+            {!isJeju && (
+                <>
+                    <section id="rsvp">
+                        <Rsvp onModalStateChange={onModalStateChange} />
+                    </section>
 
-            <SectionDivider />
+                    <SectionDivider />
+                </>
+            )}
 
             <section id="profiles">
                 <Profiles onModalStateChange={onModalStateChange} />
@@ -87,7 +95,7 @@ const MainContent = forwardRef<HTMLDivElement, MainContentProps>(({ onModalState
             <SectionDivider />
 
             <section id="location">
-                <Location />
+                <Location onModalStateChange={onModalStateChange} />
             </section>
 
             <SectionDivider />

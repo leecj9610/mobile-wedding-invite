@@ -2,31 +2,31 @@
  * [NEW] 결혼식 기본 정보 설정
  */
 
-export const siteConfig = {
+export const siteConfigJeju = {
     // 결혼 날짜
     date: {
-        full: "2027. 04. 04. 일요일",
+        full: "2027. 03. 21. 일요일",
         year: "2027",
-        month: "04",
-        day: "04",
+        month: "03",
+        day: "21",
         weekDay: "일요일",
-        time: "낮 12시 10분",
+        time: "11시 ~ 17시",
         // 감사 화면 D+n 계산 기준 (ThankYou)
-        iso: "2027-04-04T12:10:00",
+        iso: "2027-03-21T11:00:00",
         firstMeet: "2025-04-12T00:00:00" // 실제 처음 만난 날짜로 수정하세요
     },
 
     // 결혼식장 정보
     location: {
-        name: "더뉴컨벤션웨딩",
-        hall: "5층 제니스홀",
-        address: "서울 강서구 공항대로36길 57, 5층",
-        addressShort: "서울 강서구 공항대로36길 57",
-        tel: "1661-3303",
+        name: "노팅힐웨딩컨벤션",
+        hall: "2층 컨벤션홀",
+        address: "제주 제주시 도공로 157, 2층",
+        addressShort: "제주 제주시 도공로 157",
+        tel: "0507-1393-8154",
         // 지도 좌표 (네이버 지도 · 카카오맵 · 티맵 공통 - 더뉴컨벤션웨딩 위치)
         coordinates: {
-            lat: 37.556488,
-            lng: 126.836984
+            lat: 33.494362,
+            lng: 126.468879
         }
     },
 
@@ -35,25 +35,29 @@ export const siteConfig = {
         car: {
             title: "자가용",
             items: [
-                { label: "내비게이션", value: "'더뉴컨벤션웨딩' 또는 '공항대로36길 57' 검색" },
-                { label: "주차 안내", value: "건물 내 지하 주차장 및 외부 지정 주차장 이용", subValue: "하객 2시간 무료 주차 (안내데스크 주차권 수령)" }
+                { label: "내비게이션", value: "'노팅힐웨딩컨벤션' 검색" },
+                { 
+                    label: "주차 안내", 
+                    value: "건물 앞 주차장 및 외부 지정 주차장 이용", 
+                    subValue: "하객 무료 주차" 
+                }
             ]
         },
         bus: {
             title: "버스",
             items: [
-                { label: "발산역(중)", value: "도보 약 1분 소요" }
+                { label: "오일장서쪽 입구 / 월랑입구[북]", value: "도보 약 5분 소요" }
             ],
             routes: {
-                red: { label: "광역", value: "3000, 3000-1, 6003" },
-				green: { label: "지선", value: "6629, 6630, 6648, 6657, N64" },
-                blue: { label: "간선", value: "601, 605, 654, 661, 652" }
+                red: { label: "광역", value: "" },
+				green: { label: "지선", value: "445, 446, 452, 452-1, 454, 362, 3008" },
+                blue: { label: "간선", value: "202, 202-1, 202-2, 202-4, 292, 315, 355, 356, 357-1, 358-1, 370" }
             }
         },
         train: {
-            title: "지하철",
+            title: "공항/택시",
             items: [
-                { label: "5호선 발산역", value: "8번 또는 7번 출구에서 도보 약 3분" },
+                { label: "제주국제공항", value: "차량 약 15분 소요" }
             ]
         }
     },

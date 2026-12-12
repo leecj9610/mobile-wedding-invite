@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { loadImage } from '@/lib/image-loader.ts';
-import { weddingData } from '@/data/content';
 import { uiText } from '@/config/ui-text';
-import { siteConfig } from '@/config/site';
+import ParkingGuideModal from './ParkingGuideModal';
+import { useWeddingData } from '../hooks/useWeddingData';
 
 declare global {
   interface Window {
@@ -11,13 +11,29 @@ declare global {
   }
 }
 
-const Location: React.FC = () => {
+interface LocationProps {
+  onModalStateChange?: (isOpen: boolean) => void;
+}
+
+const Location: React.FC<LocationProps> = ({ onModalStateChange }) => {
   const mapRef = useRef<HTMLDivElement>(null);
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [mapLoaded, setMapLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copySuccess, setCopySuccess] = useState(false);
+  const { weddingData, isJeju } = useWeddingData();
+  const [isParkingModalOpen, setIsParkingModalOpen] = useState(false);
+
+  const handleOpenParkingModal = () => {
+    setIsParkingModalOpen(true);
+    onModalStateChange?.(true);
+  };
+
+  const handleCloseParkingModal = () => {
+    setIsParkingModalOpen(false);
+    onModalStateChange?.(false);
+  };
 
   // 네이버 지도 SDK 동적 로딩
   useEffect(() => {
@@ -57,8 +73,8 @@ const Location: React.FC = () => {
   // 티맵 앱 스킴 및 스토어 연결 (API 키 불필요)
   const handleTmapRoute = () => {
     const name = encodeURIComponent(weddingData.common.location.name);
-    const lat = siteConfig.location.coordinates.lat;
-    const lng = siteConfig.location.coordinates.lng;
+    const lat = weddingData.common.location.coordinates.lat;
+    const lng = weddingData.common.location.coordinates.lng;
     const tmapAppUrl = `tmap://route?goalname=${name}&goaly=${lat}&goalx=${lng}`;
 
     if (/Android/i.test(navigator.userAgent)) {
@@ -85,8 +101,8 @@ const Location: React.FC = () => {
         if (!window.naver || !window.naver.maps) return;
 
         const location = new window.naver.maps.LatLng(
-          siteConfig.location.coordinates.lat,
-          siteConfig.location.coordinates.lng
+          weddingData.common.location.coordinates.lat,
+          weddingData.common.location.coordinates.lng
         );
         const mapOptions = {
           center: location,
@@ -153,7 +169,7 @@ const Location: React.FC = () => {
       mounted = false;
       clearTimeout(timer);
     };
-  }, []);
+  }, [weddingData.common.location]);
 
   const handleCopyAddress = async () => {
     try {
@@ -177,6 +193,8 @@ const Location: React.FC = () => {
 
   const { transport } = weddingData.location;
   const routes = transport.bus.routes as any;
+  const hasBusRoutes = routes && (routes.red?.value || routes.green?.value || routes.blue?.value);
+  const hasTrainInfo = transport.train && transport.train.items && transport.train.items.length > 0;
 
   return (
     <div
@@ -290,7 +308,7 @@ const Location: React.FC = () => {
       >
         <div className="grid grid-cols-3 gap-2">
           <a
-            href={`https://map.naver.com/p/search/${encodeURIComponent('서울 강서구 공항대로36길 57 더뉴컨벤션웨딩')}`}
+            href={`https://map.naver.com/p/search/${encodeURIComponent(`${weddingData.common.location.addressShort} ${weddingData.common.location.name}`)}`}
             target="_blank"
             rel="noopener noreferrer"
             className="flex flex-row items-center justify-center gap-2 py-3 px-4 rounded-xl bg-white hover:bg-gray-50 transition-all shadow-sm border border-gray-200"
@@ -316,7 +334,7 @@ const Location: React.FC = () => {
           </button>
 
           <a
-            href={`https://map.kakao.com/link/map/${encodeURIComponent(weddingData.common.location.name)},${siteConfig.location.coordinates.lat},${siteConfig.location.coordinates.lng}`}
+            href={`https://map.kakao.com/link/map/${encodeURIComponent(weddingData.common.location.name)},${weddingData.common.location.coordinates.lat},${weddingData.common.location.coordinates.lng}`}
             target="_blank"
             rel="noopener noreferrer"
             className="flex flex-row items-center justify-center gap-2 py-3 px-4 rounded-xl bg-white hover:bg-gray-50 transition-all shadow-sm border border-gray-200"
@@ -351,11 +369,23 @@ const Location: React.FC = () => {
             {transport.car.items.map((item, idx) => (
               <div key={idx}>
                 <p className="text-sm text-gray-800 font-bold mb-1">{item.label}</p>
-                <p className="text-sm text-gray-500">{item.value}</p>
-                {item.subValue && <p className="text-sm text-gray-500">{item.subValue}</p>}
+                <p className="text-sm text-gray-500 whitespace-pre-line break-keep">{item.value}</p>
+                {item.subValue && <p className="text-sm text-gray-500 whitespace-pre-line break-keep">{item.subValue}</p>}
               </div>
             ))}
           </div>
+
+          {!isJeju && (
+            <button
+              type="button"
+              onClick={handleOpenParkingModal}
+              className="mt-4 w-full py-2.5 px-3 rounded-lg bg-[#3c1e1e]/5 hover:bg-[#3c1e1e]/10 border border-[#3c1e1e]/15 text-[#3c1e1e] text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <span>이대서울병원 주차 및 도보 안내 보기</span>
+              <span className="text-[10px] opacity-60">→</span>
+            </button>
+          )}
+
           <div className="border-b border-gray-100 mt-8"></div>
         </motion.section>
 
@@ -371,24 +401,24 @@ const Location: React.FC = () => {
             {transport.bus.items.map((item, idx) => (
               <div key={idx}>
                 <p className="text-sm text-gray-800 font-bold mb-1">{item.label}</p>
-                <p className="text-sm text-gray-500 mb-1">{item.value}</p>
+                <p className="text-sm text-gray-500 mb-1 whitespace-pre-line break-keep">{item.value}</p>
               </div>
             ))}
-            {routes && (
+            {hasBusRoutes && (
               <div className="text-xs text-gray-500 space-y-1 bg-white border border-gray-100 p-3 rounded-lg">
-                {routes.red && (
+                {routes.red?.value && (
                   <p>
                     <span className="text-red-600 font-medium font-bold">{routes.red.label}</span>{' '}
                     {routes.red.value}
                   </p>
                 )}
-                {routes.green && (
+                {routes.green?.value && (
                   <p>
                     <span className="text-green-600 font-medium font-bold">{routes.green.label}</span>{' '}
                     {routes.green.value}
                   </p>
                 )}
-                {routes.blue && (
+                {routes.blue?.value && (
                   <p>
                     <span className="text-blue-600 font-medium font-bold">{routes.blue.label}</span>{' '}
                     {routes.blue.value}
@@ -397,28 +427,37 @@ const Location: React.FC = () => {
               </div>
             )}
           </div>
-          <div className="border-b border-gray-100 mt-8"></div>
+          {hasTrainInfo && <div className="border-b border-gray-100 mt-8"></div>}
         </motion.section>
 
         {/* 기차 (KTX/SRT) */}
-        <motion.section variants={itemVariants} className="w-full">
-          <div className="flex items-center gap-2 mb-4">
-            <i className="fa-solid fa-train text-gray-800 text-lg"></i>
-            <h3 className="text-base font-joseon text-gray-900 uppercase tracking-wider font-bold">
-              {transport.train.title}
-            </h3>
-          </div>
-          <div className="space-y-6 font-nanumsquare">
-            {transport.train.items.map((item, idx) => (
-              <div key={idx}>
-                <p className="text-sm text-gray-800 font-bold mb-1">{item.label}</p>
-                <p className="text-sm text-gray-500">{item.value}</p>
-                {item.subValue && <p className="text-sm text-gray-500 mt-1">{item.subValue}</p>}
-              </div>
-            ))}
-          </div>
-        </motion.section>
+        {hasTrainInfo && (
+          <motion.section variants={itemVariants} className="w-full">
+            <div className="flex items-center gap-2 mb-4">
+              <i className="fa-solid fa-train text-gray-800 text-lg"></i>
+              <h3 className="text-base font-joseon text-gray-900 uppercase tracking-wider font-bold">
+                {transport.train.title}
+              </h3>
+            </div>
+            <div className="space-y-6 font-nanumsquare">
+              {transport.train.items.map((item, idx) => (
+                <div key={idx}>
+                  <p className="text-sm text-gray-800 font-bold mb-1">{item.label}</p>
+                  <p className="text-sm text-gray-500 whitespace-pre-line break-keep">{item.value}</p>
+                  {item.subValue && <p className="text-sm text-gray-500 mt-1 whitespace-pre-line break-keep">{item.subValue}</p>}
+                </div>
+              ))}
+            </div>
+          </motion.section>
+        )}
       </motion.div>
+
+      {/* 이대서울병원 주차 안내 모달 */}
+      <ParkingGuideModal
+        isOpen={isParkingModalOpen}
+        onClose={handleCloseParkingModal}
+        imageSrc="/images/parking-map.jpg"
+      />
     </div>
   );
 };
