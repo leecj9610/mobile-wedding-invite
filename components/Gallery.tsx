@@ -144,10 +144,11 @@ const Gallery: React.FC<GalleryProps> = ({ onModalStateChange }) => {
                     <motion.div
                         className="flex gap-4 h-full items-center"
                         drag="x"
+                        dragDirectionLock
                         dragConstraints={{ right: 0, left: -dragConstraints }}
                         dragTransition={{ bounceStiffness: 200, bounceDamping: 20 }}
                         style={{
-                            touchAction: 'pan-x',
+                            touchAction: 'pan-x pan-y',
                             willChange: 'transform',
                             backfaceVisibility: 'hidden',
                             WebkitBackfaceVisibility: 'hidden',
@@ -175,7 +176,7 @@ const Gallery: React.FC<GalleryProps> = ({ onModalStateChange }) => {
                                 style={{
                                     width: '80vw',
                                     maxWidth: '400px',
-                                    touchAction: 'pan-x'
+                                    touchAction: 'pan-x pan-y'
                                 }}
                             >
                                 <img
@@ -184,7 +185,7 @@ const Gallery: React.FC<GalleryProps> = ({ onModalStateChange }) => {
                                     decoding="async"
                                     className="w-full h-full object-cover pointer-events-none"
                                     style={{
-                                        touchAction: 'none',
+                                        touchAction: 'pan-x pan-y',
                                         backfaceVisibility: 'hidden',
                                         WebkitBackfaceVisibility: 'hidden',
                                         transform: 'translateZ(0)',

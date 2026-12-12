@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { loadImage } from '@/lib/image-loader.ts';
 import { useWeddingData } from '@/hooks/useWeddingData';
@@ -82,9 +82,13 @@ const AccountCard: React.FC<{
 };
 
 const Gift: React.FC = () => {
-	const { weddingData } = useWeddingData();
-	const [activeTab, setActiveTab] = useState<'groom' | 'bride'>('groom');
+	const { weddingData, isJeju } = useWeddingData();
+	const [activeTab, setActiveTab] = useState<'groom' | 'bride'>(() => (isJeju ? 'bride' : 'groom'));
 	const [toast, setToast] = useState({ show: false, message: '' });
+
+	useEffect(() => {
+		setActiveTab(isJeju ? 'bride' : 'groom');
+	}, [isJeju]);
 
 	const showToast = (message: string) => {
 		setToast({ show: true, message });
@@ -97,6 +101,16 @@ const Gift: React.FC = () => {
 	const brideAccounts = weddingData.gift.accounts.bride;
 
 	const currentAccounts = activeTab === 'groom' ? groomAccounts : brideAccounts;
+
+	const tabs: Array<{ key: 'groom' | 'bride'; label: string }> = isJeju
+		? [
+				{ key: 'bride', label: weddingData.gift.tabs.bride },
+				{ key: 'groom', label: weddingData.gift.tabs.groom },
+			]
+		: [
+				{ key: 'groom', label: weddingData.gift.tabs.groom },
+				{ key: 'bride', label: weddingData.gift.tabs.bride },
+			];
 
 	return (
 		<div className="h-full w-full flex flex-col items-center bg-[#f8f8f8] px-8 pb-12 overflow-hidden">
@@ -118,24 +132,18 @@ const Gift: React.FC = () => {
 
 				{/* 탭 버튼 */}
 				<div className="flex gap-2 mb-10 bg-gray-100/80 p-2 rounded-full">
-					<button
-						onClick={() => setActiveTab('groom')}
-						className={`flex-1 py-3.5 rounded-full text-sm font-medium transition-all ${activeTab === 'groom'
-							? 'bg-white text-gray-800 shadow-md'
-							: 'text-gray-500'
-							}`}
-					>
-						{weddingData.gift.tabs.groom}
-					</button>
-					<button
-						onClick={() => setActiveTab('bride')}
-						className={`flex-1 py-3.5 rounded-full text-sm font-medium transition-all ${activeTab === 'bride'
-							? 'bg-white text-gray-800 shadow-md'
-							: 'text-gray-500'
-							}`}
-					>
-						{weddingData.gift.tabs.bride}
-					</button>
+					{tabs.map((tab) => (
+						<button
+							key={tab.key}
+							onClick={() => setActiveTab(tab.key)}
+							className={`flex-1 py-3.5 rounded-full text-sm font-medium transition-all ${activeTab === tab.key
+								? 'bg-white text-gray-800 shadow-md'
+								: 'text-gray-500'
+								}`}
+						>
+							{tab.label}
+						</button>
+					))}
 				</div>
 
 				{/* 계좌 카드 리스트 (상하 배치) */}
