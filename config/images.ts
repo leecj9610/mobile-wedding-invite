@@ -28,7 +28,7 @@ export const imageUrls: Record<string, string> = {
     'wedding-15': '/images/bride.jpg',
 
 	// 특별 용도 이미지
-	'wedding-81':  '/images/hero.jpg',     // 엔딩(Closing) 섹션 사진
+	'wedding-81':  '/images/closing_band_row.jpg',     // 엔딩(Closing) 섹션 사진
 	'wedding-98':  '/images/bride.jpg',    // 두 사람의 이야기 - 오른쪽 사진 (신부)
 	'wedding-99':  '/images/groom.jpg',    // 두 사람의 이야기 - 왼쪽 사진 (신랑)
 	'wedding-100': '/images/hero.jpg',     // 메인 첫 화면(Hero) 배경 사진
